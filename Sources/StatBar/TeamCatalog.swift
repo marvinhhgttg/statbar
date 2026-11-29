@@ -76,6 +76,7 @@ enum TeamCatalog {
         return all.filter {
             $0.name.localizedCaseInsensitiveContains(trimmed)
                 || $0.abbreviation.localizedCaseInsensitiveContains(trimmed)
+                || ($0.name == "Hamburg SV" && "Hamburger SV".localizedCaseInsensitiveContains(trimmed))
         }
     }
 
@@ -111,8 +112,45 @@ enum TeamCatalog {
             Entry.soccer("Real Madrid", "RMA", espnID: 86),
             Entry.soccer("Barcelona", "BAR", espnID: 83),
             Entry.soccer("Atletico Madrid", "ATM", espnID: 1068),
-            Entry.soccer("Bayern Munich", "BAY", espnID: 132),
+            // Bundesliga: names, abbreviations and IDs from ESPN ger.1,
+            // supplied on 2026-11-29. Membership is a snapshot, not auto-updated.
+            Entry.soccer("1. FC Union Berlin", "FCU", espnID: 598),
+            Entry.soccer("Bayer Leverkusen", "B04", espnID: 131),
+            Entry.soccer("Bayern Munich", "MUN", espnID: 132),
             Entry.soccer("Borussia Dortmund", "DOR", espnID: 124),
+            Entry.soccer("Borussia Mönchengladbach", "BMG", espnID: 268),
+            Entry.soccer("Eintracht Frankfurt", "SGE", espnID: 125),
+            Entry.soccer("FC Augsburg", "FCA", espnID: 3841),
+            Entry.soccer("FC Cologne", "KOE", espnID: 122),
+            Entry.soccer("Hamburg SV", "HSV", espnID: 127),
+            Entry.soccer("Mainz", "M05", espnID: 2950),
+            Entry.soccer("RB Leipzig", "RBL", espnID: 11420),
+            Entry.soccer("SC Freiburg", "SCF", espnID: 126),
+            Entry.soccer("SC Paderborn 07", "SCP", espnID: 3307),
+            Entry.soccer("SV Elversberg", "ELV", espnID: 10388),
+            Entry.soccer("Schalke 04", "S04", espnID: 133),
+            Entry.soccer("TSG Hoffenheim", "TSG", espnID: 7911),
+            Entry.soccer("VfB Stuttgart", "VFB", espnID: 134),
+            Entry.soccer("Werder Bremen", "SVW", espnID: 137),
+            // 2. Bundesliga: ESPN ger.2 snapshot supplied on 2026-11-29.
+            Entry.soccer("1. FC Heidenheim 1846", "HDH", espnID: 6418),
+            Entry.soccer("1. FC Magdeburg", "FCM", espnID: 10382),
+            Entry.soccer("1. FC Nürnberg", "FCN", espnID: 269),
+            Entry.soccer("Arminia Bielefeld", "DSC", espnID: 2506),
+            Entry.soccer("Dynamo Dresden", "SGD", espnID: 7017),
+            Entry.soccer("Energie Cottbus", "COT", espnID: 123),
+            Entry.soccer("Hannover 96", "H96", espnID: 2428),
+            Entry.soccer("Hertha Berlin", "BSC", espnID: 129),
+            Entry.soccer("Holstein Kiel", "KSV", espnID: 7884),
+            Entry.soccer("Kaiserslautern", "FCK", espnID: 130),
+            Entry.soccer("Karlsruher SC", "KSC", espnID: 4471),
+            Entry.soccer("SV Darmstadt 98", "SVD", espnID: 3812),
+            Entry.soccer("SpVgg Greuther Fürth", "SGF", espnID: 3070),
+            Entry.soccer("St. Pauli", "STP", espnID: 270),
+            Entry.soccer("TSV Eintracht Braunschweig", "EBS", espnID: 3067),
+            Entry.soccer("VfL Bochum", "BOC", espnID: 121),
+            Entry.soccer("VfL Osnabruck", "OSN", espnID: 7013),
+            Entry.soccer("VfL Wolfsburg", "WOB", espnID: 138),
             Entry.soccer("Juventus", "JUV", espnID: 111),
             Entry.soccer("Inter Milan", "INT", espnID: 110),
             Entry.soccer("AC Milan", "MIL", espnID: 103),

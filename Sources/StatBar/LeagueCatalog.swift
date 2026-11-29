@@ -16,6 +16,7 @@ enum LeagueCatalog {
         LeagueDefinition(id: "esp.1", sport: .soccer, displayName: "La Liga"),
         LeagueDefinition(id: "ita.1", sport: .soccer, displayName: "Serie A"),
         LeagueDefinition(id: "ger.1", sport: .soccer, displayName: "Bundesliga"),
+        LeagueDefinition(id: "ger.2", sport: .soccer, displayName: "2. Bundesliga"),
         LeagueDefinition(id: "fra.1", sport: .soccer, displayName: "Ligue 1"),
         LeagueDefinition(id: "usa.1", sport: .soccer, displayName: "MLS"),
         LeagueDefinition(id: "eng.2", sport: .soccer, displayName: "EFL Championship"),
@@ -57,4 +58,3 @@ enum LeagueCatalog {
         }
         return order
     }()
-}
