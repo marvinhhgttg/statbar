@@ -626,530 +626,6 @@
       "sha256": "7faaa2a220ae54adc881f4a5c057c8ea5db17e7b4c2456ed77e9a443be1b4a26"
     },
     {
-      "path": "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/AppDelegate.swift",
-      "sha256": "b762a05c53bd97a7ccc41b45026d1aeca940820a6899904df5bef3a051d10cfc"
-    },
-    {
-      "path": "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/HSVFanCenter.swift",
-      "sha256": "b8c611e5301bfaba593390c35e190d5aa79e13813c3ec54a19bdbb339956b429"
-    },
-    {
-      "path": "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/LeagueCatalog.swift",
-      "sha256": "5b7fcd0a02a0ca6f54635fd7dbb66743f2f6f270e7f506586aa92816074f62ac"
-    },
-    {
-      "path": "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/LiveLeagueTables.swift",
-      "sha256": "2ef80af58869f2703f051c8cc8bea92d416c491f9845afd979e9fa3cf90cef09"
-    },
-    {
-      "path": "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/MatchdayTablePane.swift",
-      "sha256": "cabbf07ef3c1ec2f0531782c2d840ced3ea06e3d2d28d14a65ae16dd4611df6a"
-    },
-    {
-      "path": "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/NotchHSVFocus.swift",
-      "sha256": "8d3fd8a75be612b2969fb4231c7b531d27759a1935480009993bec8d2dc2f50e"
-    },
-    {
-      "path": "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/NotchScoreController.swift",
-      "sha256": "9463abbe1cd8d69eceaab785adc5fe20d034cf47a9cf2566533b3df85fc885d0"
-    },
-    {
-      "path": "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/OpenLigaDBProvider.swift",
-      "sha256": "781bd826422c827dca35242e94d085d9036e52fd9e4b40125583dd8ebbce6eda"
-    },
-    {
-      "path": "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/TablesWindow.swift",
-      "sha256": "724577338777fef33be903bbc453bc37401a2cd65108a4ef03525f618228239d"
-    },
-    {
-      "path": "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/UserPreferencesManager.swift",
-      "sha256": "2784da109608f289884a61bc9887aba4179cf86fd4c57597adc20cad53439949"
-    },
-    {
-      "path": "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/manifest.json",
-      "sha256": "a5b10c484155d6c22918e3dda84d55c81747b5439dd48a5b6dc4df3802d4ae66"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Dropdown-Transparenz-20261129-212436-a5e1af12/Sources/StatBar/PopupController.swift",
-      "sha256": "9250d894bcb61f476895fe0994b3ae232b8e40ffde3c8089cdb3e247d053d95e"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Dropdown-Transparenz-20261129-212436-a5e1af12/Sources/StatBar/PopupResizeContainer.swift",
-      "sha256": "e82de096dbd6c1295971a18b08f90a3735369f362bd71d1eff0fc6b2a3fd4b5e"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Dropdown-Transparenz-20261129-212436-a5e1af12/Sources/StatBar/SettingsView.swift",
-      "sha256": "4bf3ec2f6d2709cebb504dd7bf9bbff4e9921abac58d64cfe3a4e6886fc66917"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Dropdown-Transparenz-20261129-212436-a5e1af12/Sources/StatBar/StatsPopupView.swift",
-      "sha256": "718407dc611e8b9fb43eb957ccf34d0a842e8ac3c3c78d7d23ee47ac104a90d1"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Dropdown-Transparenz-20261129-212436-a5e1af12/manifest.json",
-      "sha256": "c5e4b9c908e5592ec7be76475927a654c5989813b9fc98d8dd3245d269cb7300"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Einheitliche-Tabellen-20261130-131323-a72ac102/Sources/StatBar/MatchdayTablePane.swift",
-      "sha256": "6cf98a0144b500e839d64b53f981b935b8109c57ae61ed6b47514d6017f26b54"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Einheitliche-Tabellen-20261130-131323-a72ac102/manifest.json",
-      "sha256": "a0d7e66b5e9cbeffd236fc9e72ba5ad99ef121e6e2da13a8d0599b5bd7473646"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Gmail-Header-Fix-20261130-190328-52696c05/Sources/StatBar/HSVReportEmail.swift",
-      "sha256": "4a58ca833f786f06d07bb8c9792d27eaa8238a93a9080b820e6810898eff5283"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Gmail-Header-Fix-20261130-190328-52696c05/manifest.json",
-      "sha256": "c1c09b4912ab10ca25c21420abbac5540189d40751a882a498babfa2b00bca14"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Gmail-Spieltagscheck-20261130-190050-173d699c/Sources/StatBar/HSVAnalysisViews.swift",
-      "sha256": "286157c69a20df896c86e53be54ba6f8a8387f4e0ed0eec46af683fad437ab2a"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Gmail-Spieltagscheck-20261130-190050-173d699c/manifest.json",
-      "sha256": "c9d212e2989d94ac5c390ed4a4696f949a9acd139078e2a2d9f3e92ef9529fd6"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/AppDelegate.swift",
-      "sha256": "48c5b0d36a18f7d4df67954ddd58fd3980e8df5deb522027c496b1dadb9c3cef"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/HSVAnalysisManager.swift",
-      "sha256": "6d78a55e1731885a81c0dfb10c63f5e777fa1681e6927778788462339da8a784"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/HSVAnalysisViews.swift",
-      "sha256": "e747de7bf8338a149cccba848a2fb5c42ec5d7860b033b6648904e7f5cdc508d"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/HSVSimulationViews.swift",
-      "sha256": "f124aa31a4f6de0ae170e36c1885933b9f62de0e5d12c1d0f924a03cdc89d3b5"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/MatchBoardViews.swift",
-      "sha256": "b36b703d16f1cdd4ef6c28c60279b18bf1d14751c899bbe2780a52a34d53dcf3"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/MatchNoticeEngine.swift",
-      "sha256": "95971bc7095baa97470b224174638619bf1fc6d6fc734ae43c01547dee789512"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/NotchScoreController.swift",
-      "sha256": "e4fe23040d54cfffe9f31744981f9717af5c7280b382e86721bd5f6552d97a1e"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/NotificationService.swift",
-      "sha256": "e7e6014475dfbe43e0cdfebe962c6c8265bb99c935e3c5e3548a1aa8e24da70b"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/PopupController.swift",
-      "sha256": "e200e244a3a0051107accf7230a8c3c2702b021de2f60f6644252effcc8242eb"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/SettingsView.swift",
-      "sha256": "e8cdf2509922786be7f4c60cb8a38dca1dd9206dad09f4634954d724fe9ffee0"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/StatsPopupView.swift",
-      "sha256": "5b6f891c5036a34d0cab737e3586b7ae885087746288d0040074231577a61949"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/TablesWindow.swift",
-      "sha256": "da31587d045eac259dd8b7f08362612dc11d6f5ee0f7a312919a0c4c39f58953"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/manifest.json",
-      "sha256": "3e1984a4c9ed081ab6f7539a3c30b202d92b104b2ad14b3a92f180e32cd11394"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Schrift-20261130-130313-77b55fdd/HSVFanViews.swift",
-      "sha256": "5bd0a1f579e3e463974c4d422be75c793bb5ac946ead590985d3aa349694480d"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Schrift-20261130-130313-77b55fdd/manifest.json",
-      "sha256": "d12e822cc290435ed9956024bb315646e227083148463984746a862ed4a69435"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Spiele-Tabelle-v1-20261202-213405-b2cbad22/Sources/StatBar/SBMatchdayHomeView.swift",
-      "sha256": "4e412a1ebe527bf7074b07318fb8826273910b891483b6f950f046aab2e0932f"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Spiele-Tabelle-v1-20261202-213405-b2cbad22/manifest.json",
-      "sha256": "328d79e83b91b1e7f1b9f477e8e7029c9cec4a8867827e9d2ae43fd95245c2a5"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Wasserzeichen-Mac-v1-20261203-191852-6da6959d/Sources/StatBar/SBUnifiedRoot.swift",
-      "sha256": "5269a77132a8f8e552948f8dbbb0988ba2ebfd539ca9955a34071b488ee8d12d"
-    },
-    {
-      "path": "StatBar-Patch-Backups/HSV-Wasserzeichen-Mac-v1-20261203-191852-6da6959d/manifest.json",
-      "sha256": "0b2532a7dda4f9f369a5b8628d5fee96e61156d63bce4b10ef129408b93ab961"
-    },
-    {
-      "path": "StatBar-Patch-Backups/KI-Spieltagscheck-Menue-20261130-192507-74cdef77/Sources/StatBar/AppDelegate.swift",
-      "sha256": "f62b76dcda9ca06011955b0ffab33ec88fddd9b7c304d77fadd59ad5c7bf0e7a"
-    },
-    {
-      "path": "StatBar-Patch-Backups/KI-Spieltagscheck-Menue-20261130-192507-74cdef77/Sources/StatBar/HSVFanViews.swift",
-      "sha256": "bf94570a3dea9b3ca4aa9d7bc2a53fbc7f9800ba0841df32b7ec8a135bef7c74"
-    },
-    {
-      "path": "StatBar-Patch-Backups/KI-Spieltagscheck-Menue-20261130-192507-74cdef77/Sources/StatBar/NotchScoreController.swift",
-      "sha256": "30a24e2f7de1e9c395025ad2e987001928690fbf186f346d22a8fc69839c31ee"
-    },
-    {
-      "path": "StatBar-Patch-Backups/KI-Spieltagscheck-Menue-20261130-192507-74cdef77/manifest.json",
-      "sha256": "c0a55efc5ff8608e088d1014dad49fedcb87642cfc08f10c86d9695633b7a51f"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Menuehoehe-v1-20261202-211045-bd9f8878/Sources/StatBar/PopupController.swift",
-      "sha256": "9056a531dd661a56e1e3e4e29ca0524446f5bedc8192e662843d2733b7d66c5b"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Menuehoehe-v1-20261202-211045-bd9f8878/manifest.json",
-      "sha256": "49a2c6d8f73b7a175496a056912c168479a974595c1cbef9e49f4dcaac4f0f5b"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/Sources/StatBar/AppDelegate.swift",
-      "sha256": "712385bd5dc5c5412d56a5144a77df434a986da36d9ed83f0f37063721715fd3"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/Sources/StatBar/HSVFanCenter.swift",
-      "sha256": "59b88a75d5a58aafebbee545d09353c5acb22b39e061f5d247b59baabe8ccde3"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/Sources/StatBar/MatchBoard.swift",
-      "sha256": "18882b1c1885d08b68ab325fe52131a5434edc8c4baf93a9b294a683ca2a5e62"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/Sources/StatBar/MatchNoticeEngine.swift",
-      "sha256": "8dbd59c224a45b1b23562281b61919bd96e5bc214a99bc550212341afa8f3fdf"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/Sources/StatBar/NotchHSVFocus.swift",
-      "sha256": "d3d58e887a4996e9d637349753dbc76afd420cdbb5454839145b483b860e1c28"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/Sources/StatBar/NotchScoreController.swift",
-      "sha256": "06cfb79055bc2597921de5ad05817b9f3be7dc6bb7d9811396e1b47573fe0154"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/manifest.json",
-      "sha256": "0e6099679c6b3146d8f09a28785f53f2d1a7d9d510fd979623843b0184bf3c45"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-HSV-Countdown-20261130-102320-bf11f6da/Sources/StatBar/AppDelegate.swift",
-      "sha256": "5b285642a72228a9a8cfa4f980f00bf2136a672d48fb0042aa1a728eb1f51aea"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-HSV-Countdown-20261130-102320-bf11f6da/Sources/StatBar/MatchBoard.swift",
-      "sha256": "7ad3eb8025271fa72826a687bbce72e904f7ced4e34794bc9bead2cd4fa58817"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-HSV-Countdown-20261130-102320-bf11f6da/Sources/StatBar/NotchScoreController.swift",
-      "sha256": "c2694b6d33fc2630aefe282bfdbca43294410d6d4ccc27591710bc0dbb57800c"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-HSV-Countdown-20261130-102320-bf11f6da/manifest.json",
-      "sha256": "209c3644ef76800d39ef2857da6f58ef3dda7ea16f4d57712bbd637ca34ce229"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/HSVFanViews.swift",
-      "sha256": "01eaa499b29dec54b26e14b9de3e0a500afc4e289daca59667942e51e0bf6c10"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/MatchBoard.swift",
-      "sha256": "827a0853abb7547db0a1471ad5c12e45e9b75676a9aac247e0f27c203ffe042a"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/MatchBoardViews.swift",
-      "sha256": "e1e7b8ed974817c4a453125ff8d4e79f5625426ae9e4bfbefc9e766678dbdf38"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/NotchHSVFocus.swift",
-      "sha256": "8046fadd99d3cf711772cc14464f21ffa677f8eed21cf9c8c04d9c583ddd2f85"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/NotchScoreController.swift",
-      "sha256": "a3462b20edb965cf4a64e7543e3c645457b2b7cd2b899e2fc49d68cfd078c7e6"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/PopupController.swift",
-      "sha256": "52a41efe370e83569e61089d1a825bf856ae5d6587ca8d7fef72920c915d4a50"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/StatsPopupView.swift",
-      "sha256": "1505f9d446f47fca9270088228f7be30235654ab61df73e44c4703500c2ed0f0"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/manifest.json",
-      "sha256": "be3b49c86e579a50a841da96235ad8da10f22f5cd4292911ea51c5dad0dbd3bd"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Notch-Wochentag-Schrift-20261130-093011-3bc28419/Sources/StatBar/NotchScoreController.swift",
-      "sha256": "83015bdbe68ebdb4af39f112e7a5a9a0a3e4ef32941481790c446ef311cf8137"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Pins-Datum-Filter-20261201-134140-f455e9db/Sources/StatBar/MatchBoardViews.swift",
-      "sha256": "98c5a0f3afb8baab89431facd8b1e34f834f497798ab221210750b33bbc34bd2"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Pins-Datum-Filter-20261201-134140-f455e9db/manifest.json",
-      "sha256": "d7a1bc28f619a67c3d00a4b5eeb9a3884c7a07b773c3530d4eaf1cc80af95144"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Plan-Anstoss-Zeit-20261202-205532-a0ee2701/Sources/StatBar/MatchBoardViews.swift",
-      "sha256": "1e7147d8f8dc6c482ce02a5d4ab0691fc00ed834591f261a913d2d509ea09350"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Plan-Anstoss-Zeit-20261202-205532-a0ee2701/Sources/StatBar/MatchDetailScene.swift",
-      "sha256": "08056814ba524080c288b5a7edb812ec1c895db789191038c718aa4a277d7c90"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Plan-Anstoss-Zeit-20261202-205532-a0ee2701/Sources/StatBar/NotchScoreController.swift",
-      "sha256": "80f5ba0dfa5a480c45a9655920712f2b7b269e764e27fcfc0da098d9a31a8cb6"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Plan-Anstoss-Zeit-20261202-205532-a0ee2701/manifest.json",
-      "sha256": "554b36a9ca44a3205706eb721a8162833d3f49993ae0492d318627349e11b8eb"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Scrollbereich-Layout-v1-20261203-073407-c0ad92f1/Sources/StatBar/RememberedScroll.swift",
-      "sha256": "b996f773bdb2ecb47378852fdf47617c3b62fbb740baf4d6f68f2d91dfccddd9"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Scrollbereich-Layout-v1-20261203-073407-c0ad92f1/Sources/StatBar/SBUnifiedRoot.swift",
-      "sha256": "d6665e2f3c909cbe89d8b8890d6f104e997b4083aa046c870b88fc45fa43ed2b"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Scrollbereich-Layout-v1-20261203-073407-c0ad92f1/manifest.json",
-      "sha256": "f39c043dc46e8a98d7b43d49a43bfd018b04dae2eb06759fec712bc8c9ba6c67"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Spieltags-Prioritaeten-20261201-120725-e7d5fa91/Sources/StatBar/AppDelegate.swift",
-      "sha256": "59ff154136fcab2137c952524abe4346c2ceb6aa0f2cbe5b129f370d8b6645c7"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Spieltags-Prioritaeten-20261201-120725-e7d5fa91/Sources/StatBar/HSVFanViews.swift",
-      "sha256": "efbc0a9cff61bd58e0aa1a6319e70e97ae93f5cb371b2d451692195fb3a12fd8"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Spieltags-Prioritaeten-20261201-120725-e7d5fa91/Sources/StatBar/SBCommands.swift",
-      "sha256": "3a57c4e38091081d7371bdc09985cec95bc457b1a09762cd344d1096243dccc3"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Spieltags-Prioritaeten-20261201-120725-e7d5fa91/manifest.json",
-      "sha256": "95cf19976dcc6a439245e76f91ef2e405f8468b1e1a15fc7b1ecce8641244194"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Spieltagscheck-Klarheit-v1-20261202-215236-1ef9ad00/Sources/StatBar/HSVAnalysisViews.swift",
-      "sha256": "8f215bdebb3b2c1b41d21c805a4104da88cab9c4b9b4406ffac6376ec329afe3"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Spieltagscheck-Klarheit-v1-20261202-215236-1ef9ad00/manifest.json",
-      "sha256": "0c2baa05465e978e73260f77cf5fa1bbab364e1aba4d36e6ea787d37a1fa7f96"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Transparenz-100-Prozent-20261129-212702-5db6a0a5/Sources/StatBar/PopupBackground.swift",
-      "sha256": "3e8a980f4500318e7947be876de2208d70e6b829ea9dcbfe031a6e8d381adbca"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Transparenz-100-Prozent-20261129-212702-5db6a0a5/Tests/StatBarTests/PopupBackgroundTests.swift",
-      "sha256": "bdcb09182b5eecaec59ad96eb5963f41f383bdd027322f16199b0e8dbce05214"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/AppDelegate.swift",
-      "sha256": "f79ad2438fd730ca47ca0bf9163c7c2bab3ef5eb568803cc776238f9efcc15d6"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/HSVFanViews.swift",
-      "sha256": "541a3c59fa585c8e424a00963528dff926c2c4f5ef5d29b2b068e9dfb827a840"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/MatchBoard.swift",
-      "sha256": "11577af9cfb915e422a797b9afb2d2f67eded2d8c11f1b2c20be5d7afccaf1ca"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/MatchBoardViews.swift",
-      "sha256": "05d785b4249c66432204b2a5e99959ea66ce4a6102006f13c29b169e0e394ec8"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/MatchDetailScene.swift",
-      "sha256": "1cb70a9ab0dae245c885a88edf6edeb5d578c001b73189a7fea7c50e3b0803fb"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/MatchdayTablePane.swift",
-      "sha256": "2454f1c0069ae226a2625c1c4e4607a4d03352282655391db9cd378c4a1d40c0"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/NotchScoreController.swift",
-      "sha256": "6795afba1c5ada678db1d34aa9f565f02a921a4a268c86c3270c3ebcbb82edc7"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/PopupController.swift",
-      "sha256": "bfd97c97ffdcf97f908a21ffd7cf8261251c9bcd376b257f7bbdb06d0bca4a2f"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/SBCommands.swift",
-      "sha256": "1338d7bcc4a244789eb0bbdfb3e7a98d65e1ffa111d4204ec9e2fa3199a49130"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/SBMatchdayHomeView.swift",
-      "sha256": "be8105d43fe332ae19145ad25c5e2a1c3d5728c96f01784464481eab608d620a"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/SBNotchEventFocus.swift",
-      "sha256": "9ce97e8e9f8928968e02bed29e7f2cc8f46a24488abaab2ff1980bf0af0be7b7"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/SBNotchPinQuickPicker.swift",
-      "sha256": "442556a627437766cce0f9682d7f9d48ca361a24c2232017cc9774880874418f"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/SBPokalViews.swift",
-      "sha256": "d3ed3dca3ccc66e6e44b705a40746de351909c9244e431227955049753407a4c"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/StatsPopupView.swift",
-      "sha256": "340da92970d8e7668517d6f0ef34644798e311a882864696b1eed4cb4d98a4d4"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/TablesWindow.swift",
-      "sha256": "6d02fb94104e30211ab3e4d44eafe99896ae2b559db9d15b34efb00b4f6fb635"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/manifest.json",
-      "sha256": "0e212fb49c67877e3636fcc09314e973afdb3bd45d3f63cb996125147def511a"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/AppDelegate.swift",
-      "sha256": "1e9aa51988ce01c0e50284789e7ff4109ca43bcc346891aae71c9d82ccbfe172"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/HSVAnalysisViews.swift",
-      "sha256": "778ed1555d05318044fa60125f1b30a7c0449f5c767a0356c61a9e9ed7984389"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/HSVFanViews.swift",
-      "sha256": "0a460ba79222e71ee4f4f49772b64d10fb5614850f61913ad4d03b3d1ea3ff33"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/HSVReportMailViews.swift",
-      "sha256": "f447e5c9f15f298b31ca5799585a6525539a643957f7d582f6403fdc20970716"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/HSVSimulationViews.swift",
-      "sha256": "f343b16b6cedb64b56d952f1137b16546aba745790744023ff65843fa8884c22"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/HSVSupplementViews.swift",
-      "sha256": "5c53d1149b2ec05444f4993c9acbeabb6f8f3e6e0142c3400294c2316f13c5a4"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/LiveLeagueTables.swift",
-      "sha256": "b43dceb92cd1bb10a131fb5178c9031ba9e2006412ec67aa00d334ca69c6f41d"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/MatchBoardViews.swift",
-      "sha256": "fef3900bb17b1a37b6e334cc66f9c1dd519b0efc6ea1a1331164a872a73c5a4d"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/MatchDetailScene.swift",
-      "sha256": "7f4f50ea9d3aef4db8d6dd4d24c89d5db4f02cad9f0dcd57e1463c3f170eadfb"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/MatchdayComponents.swift",
-      "sha256": "20da67c93a5b57591ad968fa415dac41ff979f25da9dccfb1b1a0c2fa2c1e4f6"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/MatchdayTablePane.swift",
-      "sha256": "258f5ba3aecbdd6812457596adb2e46c5750364b91736d08da259868e9c33c04"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/NotchScoreController.swift",
-      "sha256": "4b9a855c0ef3f6d2b98068476956d219440200740bafd37b44b117de85be579a"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/OnboardingView.swift",
-      "sha256": "6472f7263a07f7dc83106b81f4eef17e99b992782b87a11a6763aed65fdb8c8b"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/PopupBackground.swift",
-      "sha256": "f47c3b25f6c5be8aaec7edaa6bc5d9495df48280242b89a0e5b22681e26b4d7e"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/PopupController.swift",
-      "sha256": "559d7ab07b7de7ba7b7b2bb979ddb9d11f17f9c74df7fd57301075859c61e511"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/SettingsView.swift",
-      "sha256": "159f874a47a4c10da0fd7fd8baf8b3f8d15a4826bb3952a3943c7fe83c52af1a"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/SettingsWindowController.swift",
-      "sha256": "1881ebb62370cdf76bdb682c659a71b46ece6d97e675297cdfadb63c23e145ab"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/StatsPopupView.swift",
-      "sha256": "82efc62a3a0d78c43cc9c16a7b2453eba85fd73b7cbf602ac16dd5087c43c0e1"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/TablesWindow.swift",
-      "sha256": "6ff5509a583a53bd34f7fa6d98a272b898f3ff5c51ad9c525adf112d94e605c5"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/TeamPageScene.swift",
-      "sha256": "c74ffce78b9ff47d282d865c8724222c9d1530a178cb7341777ed5d00fcb0db4"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/Theme.swift",
-      "sha256": "2feb80d6c4dc9128fc57b50222eb699169bbaf23d5c5bc46216db90de408982b"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/UnifiedLeagueTable.swift",
-      "sha256": "4398ad162faf8d5355a5741863a133646639d3e4934f17ac1a3a253471beb0d1"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/manifest.json",
-      "sha256": "1f50e2551679d7bf0bc426dacbd6cee3cca5df91c66024a85341babd99a6e4f6"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Test-Zeilenumbruch-Fix-20261202-201656-67490bc8/Installer-vor-Testfix.py",
-      "sha256": "30e50df0b8770fc861207937a2bcc6a563b211395ac348de188dd31f2daccdd2"
-    },
-    {
-      "path": "StatBar-Patch-Backups/UI-Test-Zeilenumbruch-Fix-20261202-201656-67490bc8/info.json",
-      "sha256": "75fcd66d3ee4a2749302d8d46ac95cef9ed7d1dfca703dd156307e710e6c62b2"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Wettbewerbsfilter-20261201-133729-0198448b/Sources/StatBar/AppDelegate.swift",
-      "sha256": "7b0a5c0c7753a58a9a3540842db720ecabeef65bae3a4afcad8b0b5b9e788577"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Wettbewerbsfilter-20261201-133729-0198448b/Sources/StatBar/HSVFanViews.swift",
-      "sha256": "fb3e22b9005a545ac362b294ca51da741a5add4278a311fa2a760bb797ff4d87"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Wettbewerbsfilter-20261201-133729-0198448b/Sources/StatBar/MatchBoardViews.swift",
-      "sha256": "1e5f82874d3558b6c6475c82105c106fb1bd7d3770dd0460401df7270a4cc89c"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Wettbewerbsfilter-20261201-133729-0198448b/Sources/StatBar/PopupController.swift",
-      "sha256": "e8fd0cb8eb6bbcf45d040e363a76dd4e18e5e66435da45021b72c47a06db85df"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Wettbewerbsfilter-20261201-133729-0198448b/Sources/StatBar/StatsPopupView.swift",
-      "sha256": "73ee3feded4d6e405e149651fd8895448d46c9525d239d0155b861e8047dba12"
-    },
-    {
-      "path": "StatBar-Patch-Backups/Wettbewerbsfilter-20261201-133729-0198448b/manifest.json",
-      "sha256": "6f8d3c0677ccf79dedfda5ce71aaf83e1c88ea1f0d1088fb6821d3dce5481100"
-    },
-    {
       "path": "StatBar.entitlements",
       "sha256": "0e400c26a58f65c7caca8d80590821f2e5d0888cafe8f0de16b8f5ca33a57d5a"
     },
@@ -1471,21 +947,6 @@
     }
   ],
   "excluded_local_backup_and_history_paths": [
-    "NativeWidgets/compact-hsv-build-result.json",
-    "NativeWidgets/hsv-readability-build-result.json",
-    "NativeWidgets/hsv-transparency-build-result.json",
-    "NativeWidgets/hsv-widget-build-result-v2.json",
-    "NativeWidgets/hsv-widget-build-result.json",
-    "NativeWidgets/hsv-widget-gallery-build12-install-result.json",
-    "NativeWidgets/hsv-widget-gallery-build12-result.json",
-    "NativeWidgets/hsv-widget-install-result.json",
-    "NativeWidgets/hsv-widget-startfix-build13-install-result.json",
-    "NativeWidgets/hsv-widget-startfix-build13-result.json",
-    "NativeWidgets/hsv-widget-startfix-build13-start-result.json",
-    "NativeWidgets/intent-target-patch-result.json",
-    "NativeWidgets/local-build-result.json",
-    "NativeWidgets/portrait-widget-build-result.json",
-    "NativeWidgets/static-diagnostic-build-result.json",
     "NativeWidgets/PatchBackups/CompactHSV-v1-20261205-081422-99996c01/manifest.json",
     "NativeWidgets/PatchBackups/HSVReadability-v1-20261205-082821-8f4e9c9a/manifest.json",
     "NativeWidgets/PatchBackups/HSVTransparency-v1-20261205-083702-d0964db5/manifest.json",
@@ -1501,7 +962,160 @@
     "NativeWidgets/PatchBackups/Retired-Testcopy-20261204-210940/StatBar-Widgets-Test.app.disabled/Contents/Resources/AppIcon.icns",
     "NativeWidgets/PatchBackups/Retired-Testcopy-20261204-210940/StatBar-Widgets-Test.app.disabled/Contents/Resources/Metadata.appintents/version.json",
     "NativeWidgets/PatchBackups/SharedIntents-20261204-205652-5747727b/manifest.json",
-    "NativeWidgets/PatchBackups/StaticDiagnostic-20261204-210409-ddf64b28/manifest.json"
+    "NativeWidgets/PatchBackups/StaticDiagnostic-20261204-210409-ddf64b28/manifest.json",
+    "NativeWidgets/compact-hsv-build-result.json",
+    "NativeWidgets/hsv-readability-build-result.json",
+    "NativeWidgets/hsv-transparency-build-result.json",
+    "NativeWidgets/hsv-widget-build-result-v2.json",
+    "NativeWidgets/hsv-widget-build-result.json",
+    "NativeWidgets/hsv-widget-gallery-build12-install-result.json",
+    "NativeWidgets/hsv-widget-gallery-build12-result.json",
+    "NativeWidgets/hsv-widget-install-result.json",
+    "NativeWidgets/hsv-widget-startfix-build13-install-result.json",
+    "NativeWidgets/hsv-widget-startfix-build13-result.json",
+    "NativeWidgets/hsv-widget-startfix-build13-start-result.json",
+    "NativeWidgets/intent-target-patch-result.json",
+    "NativeWidgets/local-build-result.json",
+    "NativeWidgets/portrait-widget-build-result.json",
+    "NativeWidgets/static-diagnostic-build-result.json",
+    "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/AppDelegate.swift",
+    "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/HSVFanCenter.swift",
+    "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/LeagueCatalog.swift",
+    "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/LiveLeagueTables.swift",
+    "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/MatchdayTablePane.swift",
+    "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/NotchHSVFocus.swift",
+    "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/NotchScoreController.swift",
+    "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/OpenLigaDBProvider.swift",
+    "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/TablesWindow.swift",
+    "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/Sources/StatBar/UserPreferencesManager.swift",
+    "StatBar-Patch-Backups/DFB-Pokal-20261201-132852-8333f1d5/manifest.json",
+    "StatBar-Patch-Backups/Dropdown-Transparenz-20261129-212436-a5e1af12/Sources/StatBar/PopupController.swift",
+    "StatBar-Patch-Backups/Dropdown-Transparenz-20261129-212436-a5e1af12/Sources/StatBar/PopupResizeContainer.swift",
+    "StatBar-Patch-Backups/Dropdown-Transparenz-20261129-212436-a5e1af12/Sources/StatBar/SettingsView.swift",
+    "StatBar-Patch-Backups/Dropdown-Transparenz-20261129-212436-a5e1af12/Sources/StatBar/StatsPopupView.swift",
+    "StatBar-Patch-Backups/Dropdown-Transparenz-20261129-212436-a5e1af12/manifest.json",
+    "StatBar-Patch-Backups/Einheitliche-Tabellen-20261130-131323-a72ac102/Sources/StatBar/MatchdayTablePane.swift",
+    "StatBar-Patch-Backups/Einheitliche-Tabellen-20261130-131323-a72ac102/manifest.json",
+    "StatBar-Patch-Backups/Gmail-Header-Fix-20261130-190328-52696c05/Sources/StatBar/HSVReportEmail.swift",
+    "StatBar-Patch-Backups/Gmail-Header-Fix-20261130-190328-52696c05/manifest.json",
+    "StatBar-Patch-Backups/Gmail-Spieltagscheck-20261130-190050-173d699c/Sources/StatBar/HSVAnalysisViews.swift",
+    "StatBar-Patch-Backups/Gmail-Spieltagscheck-20261130-190050-173d699c/manifest.json",
+    "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/AppDelegate.swift",
+    "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/HSVAnalysisManager.swift",
+    "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/HSVAnalysisViews.swift",
+    "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/HSVSimulationViews.swift",
+    "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/MatchBoardViews.swift",
+    "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/MatchNoticeEngine.swift",
+    "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/NotchScoreController.swift",
+    "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/NotificationService.swift",
+    "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/PopupController.swift",
+    "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/SettingsView.swift",
+    "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/StatsPopupView.swift",
+    "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/Sources/StatBar/TablesWindow.swift",
+    "StatBar-Patch-Backups/HSV-Fan-Komplett-20261130-095254-0b4c8803/manifest.json",
+    "StatBar-Patch-Backups/HSV-Schrift-20261130-130313-77b55fdd/HSVFanViews.swift",
+    "StatBar-Patch-Backups/HSV-Schrift-20261130-130313-77b55fdd/manifest.json",
+    "StatBar-Patch-Backups/HSV-Spiele-Tabelle-v1-20261202-213405-b2cbad22/Sources/StatBar/SBMatchdayHomeView.swift",
+    "StatBar-Patch-Backups/HSV-Spiele-Tabelle-v1-20261202-213405-b2cbad22/manifest.json",
+    "StatBar-Patch-Backups/HSV-Wasserzeichen-Mac-v1-20261203-191852-6da6959d/Sources/StatBar/SBUnifiedRoot.swift",
+    "StatBar-Patch-Backups/HSV-Wasserzeichen-Mac-v1-20261203-191852-6da6959d/manifest.json",
+    "StatBar-Patch-Backups/KI-Spieltagscheck-Menue-20261130-192507-74cdef77/Sources/StatBar/AppDelegate.swift",
+    "StatBar-Patch-Backups/KI-Spieltagscheck-Menue-20261130-192507-74cdef77/Sources/StatBar/HSVFanViews.swift",
+    "StatBar-Patch-Backups/KI-Spieltagscheck-Menue-20261130-192507-74cdef77/Sources/StatBar/NotchScoreController.swift",
+    "StatBar-Patch-Backups/KI-Spieltagscheck-Menue-20261130-192507-74cdef77/manifest.json",
+    "StatBar-Patch-Backups/Menuehoehe-v1-20261202-211045-bd9f8878/Sources/StatBar/PopupController.swift",
+    "StatBar-Patch-Backups/Menuehoehe-v1-20261202-211045-bd9f8878/manifest.json",
+    "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/Sources/StatBar/AppDelegate.swift",
+    "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/Sources/StatBar/HSVFanCenter.swift",
+    "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/Sources/StatBar/MatchBoard.swift",
+    "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/Sources/StatBar/MatchNoticeEngine.swift",
+    "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/Sources/StatBar/NotchHSVFocus.swift",
+    "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/Sources/StatBar/NotchScoreController.swift",
+    "StatBar-Patch-Backups/Notch-Ereignis-20261201-192759-f90534cb/manifest.json",
+    "StatBar-Patch-Backups/Notch-HSV-Countdown-20261130-102320-bf11f6da/Sources/StatBar/AppDelegate.swift",
+    "StatBar-Patch-Backups/Notch-HSV-Countdown-20261130-102320-bf11f6da/Sources/StatBar/MatchBoard.swift",
+    "StatBar-Patch-Backups/Notch-HSV-Countdown-20261130-102320-bf11f6da/Sources/StatBar/NotchScoreController.swift",
+    "StatBar-Patch-Backups/Notch-HSV-Countdown-20261130-102320-bf11f6da/manifest.json",
+    "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/HSVFanViews.swift",
+    "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/MatchBoard.swift",
+    "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/MatchBoardViews.swift",
+    "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/NotchHSVFocus.swift",
+    "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/NotchScoreController.swift",
+    "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/PopupController.swift",
+    "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/Sources/StatBar/StatsPopupView.swift",
+    "StatBar-Patch-Backups/Notch-Pin-Schnellauswahl-20261201-193445-7792ebac/manifest.json",
+    "StatBar-Patch-Backups/Notch-Wochentag-Schrift-20261130-093011-3bc28419/Sources/StatBar/NotchScoreController.swift",
+    "StatBar-Patch-Backups/Pins-Datum-Filter-20261201-134140-f455e9db/Sources/StatBar/MatchBoardViews.swift",
+    "StatBar-Patch-Backups/Pins-Datum-Filter-20261201-134140-f455e9db/manifest.json",
+    "StatBar-Patch-Backups/Plan-Anstoss-Zeit-20261202-205532-a0ee2701/Sources/StatBar/MatchBoardViews.swift",
+    "StatBar-Patch-Backups/Plan-Anstoss-Zeit-20261202-205532-a0ee2701/Sources/StatBar/MatchDetailScene.swift",
+    "StatBar-Patch-Backups/Plan-Anstoss-Zeit-20261202-205532-a0ee2701/Sources/StatBar/NotchScoreController.swift",
+    "StatBar-Patch-Backups/Plan-Anstoss-Zeit-20261202-205532-a0ee2701/manifest.json",
+    "StatBar-Patch-Backups/Scrollbereich-Layout-v1-20261203-073407-c0ad92f1/Sources/StatBar/RememberedScroll.swift",
+    "StatBar-Patch-Backups/Scrollbereich-Layout-v1-20261203-073407-c0ad92f1/Sources/StatBar/SBUnifiedRoot.swift",
+    "StatBar-Patch-Backups/Scrollbereich-Layout-v1-20261203-073407-c0ad92f1/manifest.json",
+    "StatBar-Patch-Backups/Spieltags-Prioritaeten-20261201-120725-e7d5fa91/Sources/StatBar/AppDelegate.swift",
+    "StatBar-Patch-Backups/Spieltags-Prioritaeten-20261201-120725-e7d5fa91/Sources/StatBar/HSVFanViews.swift",
+    "StatBar-Patch-Backups/Spieltags-Prioritaeten-20261201-120725-e7d5fa91/Sources/StatBar/SBCommands.swift",
+    "StatBar-Patch-Backups/Spieltags-Prioritaeten-20261201-120725-e7d5fa91/manifest.json",
+    "StatBar-Patch-Backups/Spieltagscheck-Klarheit-v1-20261202-215236-1ef9ad00/Sources/StatBar/HSVAnalysisViews.swift",
+    "StatBar-Patch-Backups/Spieltagscheck-Klarheit-v1-20261202-215236-1ef9ad00/manifest.json",
+    "StatBar-Patch-Backups/Transparenz-100-Prozent-20261129-212702-5db6a0a5/Sources/StatBar/PopupBackground.swift",
+    "StatBar-Patch-Backups/Transparenz-100-Prozent-20261129-212702-5db6a0a5/Tests/StatBarTests/PopupBackgroundTests.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/AppDelegate.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/HSVFanViews.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/MatchBoard.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/MatchBoardViews.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/MatchDetailScene.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/MatchdayTablePane.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/NotchScoreController.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/PopupController.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/SBCommands.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/SBMatchdayHomeView.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/SBNotchEventFocus.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/SBNotchPinQuickPicker.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/SBPokalViews.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/StatsPopupView.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/Sources/StatBar/TablesWindow.swift",
+    "StatBar-Patch-Backups/UI-Gesamtumbau-v1-20261202-201405-83382e54/manifest.json",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/AppDelegate.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/HSVAnalysisViews.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/HSVFanViews.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/HSVReportMailViews.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/HSVSimulationViews.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/HSVSupplementViews.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/LiveLeagueTables.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/MatchBoardViews.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/MatchDetailScene.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/MatchdayComponents.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/MatchdayTablePane.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/NotchScoreController.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/OnboardingView.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/PopupBackground.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/PopupController.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/SettingsView.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/SettingsWindowController.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/StatsPopupView.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/TablesWindow.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/TeamPageScene.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/Theme.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/Sources/StatBar/UnifiedLeagueTable.swift",
+    "StatBar-Patch-Backups/UI-Hauptmenue-20261130-200946-c31d54b2/manifest.json",
+    "StatBar-Patch-Backups/UI-Test-Zeilenumbruch-Fix-20261202-201656-67490bc8/Installer-vor-Testfix.py",
+    "StatBar-Patch-Backups/UI-Test-Zeilenumbruch-Fix-20261202-201656-67490bc8/info.json",
+    "StatBar-Patch-Backups/Wettbewerbsfilter-20261201-133729-0198448b/Sources/StatBar/AppDelegate.swift",
+    "StatBar-Patch-Backups/Wettbewerbsfilter-20261201-133729-0198448b/Sources/StatBar/HSVFanViews.swift",
+    "StatBar-Patch-Backups/Wettbewerbsfilter-20261201-133729-0198448b/Sources/StatBar/MatchBoardViews.swift",
+    "StatBar-Patch-Backups/Wettbewerbsfilter-20261201-133729-0198448b/Sources/StatBar/PopupController.swift",
+    "StatBar-Patch-Backups/Wettbewerbsfilter-20261201-133729-0198448b/Sources/StatBar/StatsPopupView.swift",
+    "StatBar-Patch-Backups/Wettbewerbsfilter-20261201-133729-0198448b/manifest.json"
   ],
-  "obsolete_swift_paths_removed_from_snapshot_clone": []
+  "obsolete_swift_paths_removed_from_snapshot_clone": [],
+  "backup_cleanup": {
+    "removed_historical_files": 131,
+    "remaining_source_files": 232,
+    "previous_commit": "262c7e21d953a083507dc4881d55bb13157624ef",
+    "history_rewritten": false,
+    "created_utc": "2026-12-05T13:17:03.735926+00:00"
+  }
 }

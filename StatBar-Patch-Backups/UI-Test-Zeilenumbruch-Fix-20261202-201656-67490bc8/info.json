@@ -1,7 +1,0 @@
-{
-  "installer": "/Users/marc/Downloads/StatBar-UI-Gesamtumbau-Patch.py",
-  "test": "Tests/StatBarTests/SBUnifiedUITests.swift",
-  "installer_before": "30e50df0b8770fc861207937a2bcc6a563b211395ac348de188dd31f2daccdd2",
-  "test_before": "0a83dd5a386786c73009c32c1b536a1831fa098e6b2dd448ff13bde38dfd1fba",
-  "test_after": "0488cbd2823753f6ac2252fa43f8c8d507f3c8cd14d59822a53c9f8dc49760cf"
-}
