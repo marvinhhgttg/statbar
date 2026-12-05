@@ -112,3 +112,23 @@ final class SBHSVCompactLayout17Tests: XCTestCase {
         XCTAssertLessThan(SBHSVWorkspaceLogic.wideMinimumWidth, 980)
     }
 }
+
+
+final class SBHSVPaneHeight18Tests: XCTestCase {
+    func testGameViewportShowsMoreRowsWithoutShrinkingContent() {
+        XCTAssertEqual(SBHSVWorkspaceLogic.gameViewportHeight, 760)
+        XCTAssertGreaterThan(SBHSVWorkspaceLogic.gameViewportHeight, 520)
+    }
+    func testTableViewportShowsMoreRowsWithoutChangingColumns() {
+        XCTAssertEqual(SBHSVWorkspaceLogic.tableViewportHeight, 680)
+        XCTAssertGreaterThan(SBHSVWorkspaceLogic.tableViewportHeight, 480)
+        XCTAssertEqual(SBHSVWorkspaceLogic.wideMinimumWidth, 760)
+        XCTAssertEqual(SBHSVWorkspaceLogic.tableWidth, 300)
+    }
+    func testBothScrollViewportsRemainFiniteAndBounded() {
+        XCTAssertTrue(SBHSVWorkspaceLogic.gameViewportHeight.isFinite)
+        XCTAssertTrue(SBHSVWorkspaceLogic.tableViewportHeight.isFinite)
+        XCTAssertLessThanOrEqual(SBHSVWorkspaceLogic.gameViewportHeight, 900)
+        XCTAssertLessThanOrEqual(SBHSVWorkspaceLogic.tableViewportHeight, 900)
+    }
+}

@@ -21,6 +21,8 @@ enum SBHSVWorkspaceLogic {
     static let tableWidth: CGFloat = 300
     static let paneSpacing: CGFloat = 12
     static let wideMinimumWidth: CGFloat = 760
+    static let gameViewportHeight: CGFloat = 760
+    static let tableViewportHeight: CGFloat = 680
     static func rankRange(_ points: [Int], at index: Int) -> ClosedRange<Int>? {
         guard points.indices.contains(index) else { return nil }
         let value = points[index]

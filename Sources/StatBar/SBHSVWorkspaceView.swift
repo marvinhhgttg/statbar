@@ -59,7 +59,7 @@ struct SBHSVOutcomeWorkspace: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Spiele · Spieltag \(result.round) · \(games.count) Partien").sbFont(16, weight: .semibold)
             if scroll {
-                ScrollView(.vertical, showsIndicators: true) { gameList.padding(.trailing, 4) }.frame(height: 520)
+                ScrollView(.vertical, showsIndicators: true) { gameList.padding(.trailing, 4) }.frame(height: SBHSVWorkspaceLogic.gameViewportHeight)
             } else { gameList }
         }.frame(maxWidth: .infinity, alignment: .topLeading)
     }
@@ -140,7 +140,7 @@ struct SBHSVOutcomeWorkspace: View {
                 VStack(spacing: 0) {
                     ForEach(basis ? rows.sorted { $0.sourceRank < $1.sourceRank } : rows) { row in tableRow(row) }
                 }
-            }.frame(height: 480)
+            }.frame(height: SBHSVWorkspaceLogic.tableViewportHeight)
             Text(basis ? "Gemeldete Basis; kein bestätigter Live-Status." : "Punkte-Modell, keine Live-Tabelle.")
                 .sbFont(14).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Text("Orange Kante: Vergleichsplatz \(boundary)").sbFont(14).foregroundStyle(.orange)

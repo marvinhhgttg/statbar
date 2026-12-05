@@ -1,0 +1,39 @@
+{
+  "snapshot": "StatBar Build 18 taller Mein HSV viewports",
+  "created_utc": "2026-12-05T14:24:28.865525+00:00",
+  "branch": "snapshot/build18-mein-hsv-hoehe-20261205",
+  "base_branch": "snapshot/build17-mein-hsv-kompakt-20261205",
+  "base_commit": "e69c741433bffec787fa7fd14b59ddc7b4965004",
+  "installed": false,
+  "visual_test_passed": false,
+  "files": [
+    {
+      "path": "NativeWidgets/Host-Info.plist",
+      "sha256": "9ac06a87576eeba9efb8265cfddc26bdae20e52191b46ac35e0caaf28838a4aa"
+    },
+    {
+      "path": "NativeWidgets/Widget-Info.plist",
+      "sha256": "c0530bde6804c284446a12a343cc6c5e97693fe29c38b169c45ff39feb576f36"
+    },
+    {
+      "path": "NativeWidgets/hsv-height-build18-result.json",
+      "sha256": "dca7b5fa9749d92ab91d02077041093a49aab46e239203343cde98d0c33d2387"
+    },
+    {
+      "path": "Sources/StatBar/SBHSVWorkspaceLogic.swift",
+      "sha256": "063b5952bce6a3cf918288937a44653d12f43ca5f72e7e462b8d4323a02808de"
+    },
+    {
+      "path": "Sources/StatBar/SBHSVWorkspaceView.swift",
+      "sha256": "37c869b886eea6c292b5baf6097667d72abea6e4bda530d4a357910569b44db0"
+    },
+    {
+      "path": "Tests/StatBarTests/SBHSVWorkspaceTests.swift",
+      "sha256": "5d1be9d64bae3f5bbb2b009532d5c697eba5c1af70b47e2b41cc144ee779b44f"
+    },
+    {
+      "path": "docs/StatBar-Mac-Build18-MeinHSV-Hoehe.md",
+      "sha256": "f58f1c87657a7257c0a474e7c14849bcb21ca94afc6e04a8c4334a8620aa45af"
+    }
+  ]
+}
