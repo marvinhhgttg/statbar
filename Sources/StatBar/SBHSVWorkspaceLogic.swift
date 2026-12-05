@@ -18,11 +18,11 @@ struct SBHSVProjectedRow: Identifiable, Equatable {
 }
 enum SBHSVWorkspaceLogic {
     static let gameMinimumWidth: CGFloat = 440
-    static let tableWidth: CGFloat = 300
+    static let tableWidth: CGFloat = 330
     static let paneSpacing: CGFloat = 12
-    static let wideMinimumWidth: CGFloat = 760
-    static let gameViewportHeight: CGFloat = 760
-    static let tableViewportHeight: CGFloat = 680
+    static let wideMinimumWidth: CGFloat = 800
+    static let gameViewportHeight: CGFloat = 980
+    static let tableViewportHeight: CGFloat = 900
     static func rankRange(_ points: [Int], at index: Int) -> ClosedRange<Int>? {
         guard points.indices.contains(index) else { return nil }
         let value = points[index]
@@ -85,4 +85,22 @@ enum SBHSVCompactPresentation {
     static func code(_ outcome: HSVSimOutcome) -> String {
         switch outcome { case .home: return "1"; case .draw: return "X"; case .away: return "2" }
     }
+}
+
+
+// Compare only an explicitly mapped source outcome, never guess from missing scores.
+enum SBHSVLiveWishRelation: String { case pending, matches, equivalent, secondaryLoss, primaryLoss, unavailable }
+enum SBHSVLiveWishLogic {
+    static func relation(_ reason: SBMatchdayReason, reported: HSVSimOutcome?, best: HSVFanMetric,
+                         goal: HSVFanGoal) -> SBHSVLiveWishRelation {
+        guard let reported else { return .pending }
+        guard let item = reason.alternatives.first(where: { $0.outcome == reported }) else { return .unavailable }
+        if reported == reason.chosen { return .matches }
+        switch SBHSVWorkspaceLogic.tone(item.metric, best: best, goal: goal, neutral: reason.neutral) {
+        case .favorable, .equivalent: return .equivalent
+        case .secondaryLoss: return .secondaryLoss
+        case .primaryLoss: return .primaryLoss
+        }
+    }
+    static func rankTransition(_ row: SBHSVProjectedRow) -> String { "\(row.sourceRank)→\(row.rankText)" }
 }

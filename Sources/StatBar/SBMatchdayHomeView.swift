@@ -95,7 +95,7 @@ struct SBMatchdayHomeView: View {
         Button("Tabelle") { SBCommandRouter.perform(.tables, league: league) }
     }
     private func optimum(_ data: HSVFanData, round: Int) -> some View {
-        GroupBox("HSV-Ausblick · Rechenbeispiel") {
+        GroupBox("HSV-Ausblick · Live & Wunsch") {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     Picker("Ziel", selection: goal) {

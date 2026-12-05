@@ -8,7 +8,7 @@ struct SBHSVOutcomeWorkspace: View {
     let boundary: Int
     let goal: HSVFanGoal
     @ObservedObject private var center = HSVFanCenter.shared
-    @State private var basis = false
+    @AppStorage("StatBar.HSVLiveWish.TableMode.v1") private var tableMode = 0
     @State private var narrowPane = 0
     @State private var detailID: Int?
     private var games: [HSVFixture] { SBHSVWorkspaceLogic.games(data, round: result.round) }
@@ -41,18 +41,21 @@ struct SBHSVOutcomeWorkspace: View {
         }
     }
     private var summary: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text("Bestfall: HSV \(proof.best.points) Pkt. · Punkterang \(proof.best.rankText)")
-                .sbFont(18, weight: .semibold).foregroundStyle(Theme.accent).fixedSize(horizontal: false, vertical: true)
-            Text("Δ\(boundary): Basis \(HSVFanMath.signed(proof.current.gap)) → im Beispiel \(HSVFanMath.signed(proof.best.gap))")
-                .sbFont(14, weight: .semibold).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 5) {
+            Text("Live-Basis* ↔ aktueller Wunsch").sbFont(18, weight: .semibold)
+            Text("Live*: HSV \(proof.current.points) Pkt. · Punkterang \(proof.current.rankText) · Δ\(boundary) \(HSVFanMath.signed(proof.current.gap))")
+                .sbFont(16, weight: .semibold).fixedSize(horizontal: false, vertical: true)
+            Text("Wunsch: HSV \(proof.best.points) Pkt. · Punkterang \(proof.best.rankText) · Δ\(boundary) \(HSVFanMath.signed(proof.best.gap))")
+                .sbFont(16, weight: .semibold).foregroundStyle(Theme.accent).fixedSize(horizontal: false, vertical: true)
+            Text("Wunsch minus Live-Basis: HSV \(HSVFanMath.signed(proof.best.points - proof.current.points)) Pkt. · Zielabstand \(HSVFanMath.signed(proof.best.gap - proof.current.gap))")
+                .sbFont(14).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
     private var legend: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("1 Heim · X Remis · 2 Auswärts | Werte: HSV-Punkte / Δ\(boundary)")
-            Text("Grün günstig · Orange Nebenziel schlechter · Rot Hauptziel schlechter · Blau im Beispiel")
-            Text("* Zwischenstand gemeldet; laufender Spielstatus unbestätigt.")
+            Text("Grün günstig · Orange Nebenziel schlechter · Rot Hauptziel schlechter · Blau: Wunsch · Unterstrichen: Live*")
+            Text("* Gemeldete Zwischenstände; laufender Status unbestätigt. Wunsch = aktuelles, neu berechnetes Bestfallpaket.")
         }.sbFont(14).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
     private func gamePane(scroll: Bool) -> some View {
@@ -82,6 +85,7 @@ struct SBHSVOutcomeWorkspace: View {
                         }
                     }
                     if let reason = proof.reasons.first(where: { $0.id == game.id }) {
+                        liveWishBadge(reason)
                         if reason.neutral {
                             Text("Für das Ziel gleichwertig · Beispiel: " + SBHSVCompactPresentation.code(reason.chosen))
                                 .sbFont(14).foregroundStyle(.secondary)
@@ -100,12 +104,31 @@ struct SBHSVOutcomeWorkspace: View {
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
+    private func liveWishBadge(_ reason: SBMatchdayReason) -> some View {
+        let reported = data.live ? data.defaults[reason.id] : nil
+        let state = SBHSVLiveWishLogic.relation(reason, reported: reported, best: proof.best, goal: goal)
+        let suffix: String
+        let color: Color
+        switch state {
+        case .pending: suffix = "noch kein zugeordneter Zwischenstand"; color = .secondary
+        case .matches: suffix = "entspricht Wunsch"; color = .green
+        case .equivalent: suffix = "gleich günstig"; color = .green
+        case .secondaryLoss: suffix = "Nebenziel schlechter"; color = .orange
+        case .primaryLoss: suffix = "Hauptziel schlechter"; color = .red
+        case .unavailable: suffix = "Vergleich nicht freigegeben"; color = .secondary
+        }
+        let current = reported.map { SBHSVCompactPresentation.code($0) } ?? "offen"
+        return Text("Live* \(current) · Wunsch \(SBHSVCompactPresentation.code(reason.chosen)) · " + suffix)
+            .sbFont(14, weight: .semibold).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
+            .help("Einzelwirkung bei unverändertem Rest des aktuellen Wunschpakets. Gleichermaßen günstige Ausgänge gelten nicht als schlechter. Kein bestätigter laufender Status.")
+    }
     @ViewBuilder private func outcomeCells(_ reason: SBMatchdayReason) -> some View {
         ForEach(reason.alternatives) { item in outcomeCell(item, reason: reason) }
     }
     private func outcomeCell(_ item: SBOutcomeComparison, reason: SBMatchdayReason) -> some View {
         let tone = SBHSVWorkspaceLogic.tone(item.metric, best: proof.best, goal: goal, neutral: reason.neutral)
         let selected = item.outcome == reason.chosen
+        let isLive = data.live && data.defaults[reason.id] == item.outcome
         let description = SBMatchdayLogic.outcome(reason.fixture, item.outcome)
             + ": HSV \(item.metric.points) Punkte, Abstand zu Platz \(boundary) \(HSVFanMath.signed(item.metric.gap)), Punkterang \(item.metric.rankText). "
             + (selected ? "Im Tabellenbeispiel. " : "") + "Nur diese Partie verändert; Rest des Pakets unverändert."
@@ -117,7 +140,8 @@ struct SBHSVOutcomeWorkspace: View {
         .padding(.vertical, 6).padding(.horizontal, 6).frame(maxWidth: .infinity)
         .background(tone.color.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
         .overlay(RoundedRectangle(cornerRadius: 6).stroke(selected ? Theme.accent : tone.color.opacity(0.20), lineWidth: selected ? 2 : 1))
-        .help(description).accessibilityElement(children: .ignore).accessibilityLabel(description)
+        .overlay(alignment: .bottom) { if isLive { Rectangle().fill(Color.primary).frame(height: 2).padding(.horizontal, 4) } }
+        .help(description + (isLive ? " Gemeldeter Live-Ausgang." : "")).accessibilityElement(children: .ignore).accessibilityLabel(description + (isLive ? " Gemeldeter Live-Ausgang." : ""))
     }
     private func details(_ reason: SBMatchdayReason) -> some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -129,41 +153,51 @@ struct SBHSVOutcomeWorkspace: View {
     }
     private func tablePane(_ rows: [SBHSVProjectedRow]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(basis ? "Gemeldete Basis" : "Punktetabelle · Beispiel").sbFont(16, weight: .semibold)
-            Picker("Tabellenbasis", selection: $basis) {
-                Text("Basis").tag(true)
-                Text("Beispiel").tag(false)
+            Text(tableMode == 0 ? "Live* ↔ Wunschtabelle" : (tableMode == 1 ? "Gemeldete Live-Basis*" : "Aktuelle Wunschtabelle"))
+                .sbFont(16, weight: .semibold)
+            Picker("Tabellenvergleich", selection: $tableMode) {
+                Text("L ↔ W").tag(0)
+                Text("Live*").tag(1)
+                Text("Wunsch").tag(2)
             }.pickerStyle(.segmented)
-            tableCells(rank: basis ? "Pl." : "Rang", name: "Verein", a: basis ? "Sp." : "Bas.", b: basis ? "TD" : "Pkt.", c: basis ? "Pkt." : "Δ")
+            tableCells(rank: tableMode == 0 ? "L→W" : (tableMode == 1 ? "Pl." : "Rang"), name: "Verein",
+                a: tableMode == 0 ? "L-P" : (tableMode == 1 ? "Sp." : "Bas."),
+                b: tableMode == 1 ? "TD" : "W-P", c: tableMode == 1 ? "Pkt." : "Δ")
                 .sbFont(14, weight: .semibold).foregroundStyle(.secondary)
             ScrollView(.vertical, showsIndicators: true) {
                 VStack(spacing: 0) {
-                    ForEach(basis ? rows.sorted { $0.sourceRank < $1.sourceRank } : rows) { row in tableRow(row) }
+                    ForEach(tableMode == 2 ? rows : rows.sorted { $0.sourceRank < $1.sourceRank }) { row in tableRow(row) }
                 }
             }.frame(height: SBHSVWorkspaceLogic.tableViewportHeight)
-            Text(basis ? "Gemeldete Basis; kein bestätigter Live-Status." : "Punkte-Modell, keine Live-Tabelle.")
+            Text(tableMode == 0 ? "L-P: Live-Basis · W-P: Wunsch · Δ: W-P minus L-P. Rang: Live→Wunschspanne."
+                 : (tableMode == 1 ? "Gemeldete Basis mit vorläufigen Beiträgen; laufender Status unbestätigt." : "Aktuelles Bestfallpaket, keine Ergebnisprognose."))
+                .sbFont(14).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text("Wunsch wird nach erfolgreichen Abrufen neu berechnet.")
                 .sbFont(14).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Text("Orange Kante: Vergleichsplatz \(boundary)").sbFont(14).foregroundStyle(.orange)
-                .help("Im Beispiel wird die ganze Punktgruppe markiert, deren Rangspanne den Vergleichsplatz enthält. Keine zukünftige Tordifferenz erfunden.")
+                .help("Live-Basis: aktueller Vergleichsplatz. Wunsch und Vergleich: Punktgruppe, deren Rangspanne den Vergleichsplatz enthält. Keine zukünftige Tordifferenz erfunden.")
         }.padding(9)
         .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 9))
         .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.primary.opacity(0.12), lineWidth: 1))
     }
     private func tableRow(_ row: SBHSVProjectedRow) -> some View {
         let hsv = OpenLigaIdentity.same(row.name, data.league.hsvName)
-        let comparison = basis ? row.sourceRank == boundary : row.includes(boundary)
-        return tableCells(rank: basis ? String(row.sourceRank) : row.rankText, name: row.name,
-            a: String(basis ? row.sourcePlayed : row.sourcePoints), b: basis ? HSVFanMath.signed(row.sourceGoalDifference) : String(row.points),
-            c: basis ? String(row.sourcePoints) : HSVFanMath.signed(row.delta))
+        let comparison = tableMode == 1 ? row.sourceRank == boundary : row.includes(boundary)
+        let rank = tableMode == 0 ? SBHSVLiveWishLogic.rankTransition(row) : (tableMode == 1 ? String(row.sourceRank) : row.rankText)
+        return tableCells(rank: rank, name: row.name,
+            a: String(tableMode == 1 ? row.sourcePlayed : row.sourcePoints),
+            b: tableMode == 1 ? HSVFanMath.signed(row.sourceGoalDifference) : String(row.points),
+            c: tableMode == 1 ? String(row.sourcePoints) : HSVFanMath.signed(row.delta))
             .sbFont(14, weight: hsv ? .semibold : .regular).monospacedDigit()
             .padding(.vertical, 4).padding(.horizontal, 3)
             .background(hsv ? Theme.accent.opacity(0.15) : Color.clear)
             .overlay(alignment: .leading) { if comparison { Rectangle().fill(Color.orange).frame(width: 3) } }
             .overlay(alignment: .bottom) { Rectangle().fill(Color.primary.opacity(0.06)).frame(height: 0.5) }
+            .help("\(row.name): Live-Basis Platz \(row.sourceRank), \(row.sourcePoints) Punkte; Wunsch Punkterang \(row.rankText), \(row.points) Punkte; Differenz \(HSVFanMath.signed(row.delta)).")
     }
     private func tableCells(rank: String, name: String, a: String, b: String, c: String) -> some View {
         HStack(spacing: 5) {
-            Text(rank).frame(width: 42, alignment: .leading)
+            Text(rank).frame(width: 70, alignment: .leading)
             Text(name).lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading).help(name)
             Text(a).frame(width: 28, alignment: .trailing)
             Text(b).frame(width: 28, alignment: .trailing)

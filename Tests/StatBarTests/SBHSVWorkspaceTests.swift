@@ -116,19 +116,80 @@ final class SBHSVCompactLayout17Tests: XCTestCase {
 
 final class SBHSVPaneHeight18Tests: XCTestCase {
     func testGameViewportShowsMoreRowsWithoutShrinkingContent() {
-        XCTAssertEqual(SBHSVWorkspaceLogic.gameViewportHeight, 760)
+        XCTAssertEqual(SBHSVWorkspaceLogic.gameViewportHeight, 980)
         XCTAssertGreaterThan(SBHSVWorkspaceLogic.gameViewportHeight, 520)
     }
-    func testTableViewportShowsMoreRowsWithoutChangingColumns() {
-        XCTAssertEqual(SBHSVWorkspaceLogic.tableViewportHeight, 680)
+    func testTableViewportShowsMoreRowsWithReadableComparisonColumns() {
+        XCTAssertEqual(SBHSVWorkspaceLogic.tableViewportHeight, 900)
         XCTAssertGreaterThan(SBHSVWorkspaceLogic.tableViewportHeight, 480)
-        XCTAssertEqual(SBHSVWorkspaceLogic.wideMinimumWidth, 760)
-        XCTAssertEqual(SBHSVWorkspaceLogic.tableWidth, 300)
+        XCTAssertEqual(SBHSVWorkspaceLogic.wideMinimumWidth, 800)
+        XCTAssertEqual(SBHSVWorkspaceLogic.tableWidth, 330)
     }
     func testBothScrollViewportsRemainFiniteAndBounded() {
         XCTAssertTrue(SBHSVWorkspaceLogic.gameViewportHeight.isFinite)
         XCTAssertTrue(SBHSVWorkspaceLogic.tableViewportHeight.isFinite)
-        XCTAssertLessThanOrEqual(SBHSVWorkspaceLogic.gameViewportHeight, 900)
-        XCTAssertLessThanOrEqual(SBHSVWorkspaceLogic.tableViewportHeight, 900)
+        XCTAssertLessThanOrEqual(SBHSVWorkspaceLogic.gameViewportHeight, 1100)
+        XCTAssertLessThanOrEqual(SBHSVWorkspaceLogic.tableViewportHeight, 1100)
+    }
+}
+
+
+final class SBHSVLiveWish19Tests: XCTestCase {
+    private let best = HSVFanMetric(points: 16, best: 7, worst: 9, gap: 9)
+    private func reason(_ metric: HSVFanMetric? = nil, neutral: Bool = false,
+                        empty: Bool = false, score: Bool = false) -> SBMatchdayReason {
+        let game = HSVFixture(id: 1, home: "Hamburger SV", away: "Testverein", kickoff: nil,
+            finished: false, homeScore: score ? 0 : nil, awayScore: score ? 0 : nil, round: 12, sourceUpdate: nil)
+        return SBMatchdayReason(fixture: game, chosen: .away,
+            alternatives: empty ? [] : [SBOutcomeComparison(outcome: .home, metric: metric ?? best),
+                SBOutcomeComparison(outcome: .draw, metric: metric ?? best), SBOutcomeComparison(outcome: .away, metric: best)],
+            equivalent: neutral ? HSVSimOutcome.allCases : [.away])
+    }
+    func testMissingMappedOutcomeIsPending() {
+        XCTAssertEqual(SBHSVLiveWishLogic.relation(reason(), reported: nil, best: best, goal: .safety), .pending)
+    }
+    func testExactWishOutcomeMatches() {
+        XCTAssertEqual(SBHSVLiveWishLogic.relation(reason(), reported: .away, best: best, goal: .safety), .matches)
+    }
+    func testDifferentButEqualOutcomeIsNotWrong() {
+        XCTAssertEqual(SBHSVLiveWishLogic.relation(reason(), reported: .draw, best: best, goal: .safety), .equivalent)
+    }
+    func testSafetyGapLossIsPrimary() {
+        let worse = HSVFanMetric(points: 14, best: 8, worst: 11, gap: 6)
+        XCTAssertEqual(SBHSVLiveWishLogic.relation(reason(worse), reported: .draw, best: best, goal: .safety), .primaryLoss)
+    }
+    func testSafetyRankOnlyLossIsSecondary() {
+        let worse = HSVFanMetric(points: 16, best: 8, worst: 10, gap: 9)
+        XCTAssertEqual(SBHSVLiveWishLogic.relation(reason(worse), reported: .home, best: best, goal: .safety), .secondaryLoss)
+    }
+    func testClimbRankLossIsPrimary() {
+        let worse = HSVFanMetric(points: 16, best: 8, worst: 10, gap: 9)
+        XCTAssertEqual(SBHSVLiveWishLogic.relation(reason(worse), reported: .home, best: best, goal: .climb), .primaryLoss)
+    }
+    func testClimbGapOnlyLossIsSecondary() {
+        let worse = HSVFanMetric(points: 16, best: 7, worst: 9, gap: 8)
+        XCTAssertEqual(SBHSVLiveWishLogic.relation(reason(worse), reported: .draw, best: best, goal: .climb), .secondaryLoss)
+    }
+    func testNeutralAlternativeRemainsEquivalent() {
+        XCTAssertEqual(SBHSVLiveWishLogic.relation(reason(neutral: true), reported: .home, best: best, goal: .safety), .equivalent)
+    }
+    func testMissingAlternativeDoesNotInventComparison() {
+        XCTAssertEqual(SBHSVLiveWishLogic.relation(reason(empty: true), reported: .draw, best: best, goal: .safety), .unavailable)
+    }
+    func testRawZeroZeroWithoutMappedSourceOutcomeStaysPending() {
+        XCTAssertEqual(SBHSVLiveWishLogic.relation(reason(score: true), reported: nil, best: best, goal: .safety), .pending)
+    }
+    func testRankTransitionKeepsLiveRankAndWishRangeDistinct() {
+        let row = SBHSVProjectedRow(name: "Hamburger SV", sourceRank: 14, sourcePoints: 14,
+            sourcePlayed: 12, sourceGoalDifference: -1, points: 16, bestRank: 7, worstRank: 9)
+        XCTAssertEqual(SBHSVLiveWishLogic.rankTransition(row), "14→7–9")
+        XCTAssertEqual(row.delta, 2)
+    }
+    func testTallerComparisonLayoutKeepsEnoughWidthAndFiniteHeight() {
+        XCTAssertEqual(SBHSVWorkspaceLogic.gameViewportHeight, 980)
+        XCTAssertEqual(SBHSVWorkspaceLogic.tableViewportHeight, 900)
+        XCTAssertGreaterThanOrEqual(SBHSVWorkspaceLogic.wideMinimumWidth,
+            SBHSVWorkspaceLogic.gameMinimumWidth + SBHSVWorkspaceLogic.tableWidth + SBHSVWorkspaceLogic.paneSpacing)
+        XCTAssertTrue(SBHSVWorkspaceLogic.gameViewportHeight.isFinite)
     }
 }

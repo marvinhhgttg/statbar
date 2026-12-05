@@ -1,0 +1,43 @@
+{
+  "snapshot": "StatBar Build 19 live-basis versus current wish",
+  "created_utc": "2026-12-05T14:41:50.340074+00:00",
+  "branch": "snapshot/build19-hsv-live-wunsch-20261205",
+  "base_branch": "snapshot/build18-mein-hsv-hoehe-20261205",
+  "base_commit": "7957207ada12469390b4f78fcb5c42e32a196dbb",
+  "installed": false,
+  "visual_test_passed": false,
+  "files": [
+    {
+      "path": "NativeWidgets/Host-Info.plist",
+      "sha256": "bf0e8d77cedf05ed321752fa6521440398bf9650885945815830ff551c74731d"
+    },
+    {
+      "path": "NativeWidgets/Widget-Info.plist",
+      "sha256": "1b6029fd3c5fe29f98db3f401912fd61c9e1294387d22dd70f1855992da8c2ba"
+    },
+    {
+      "path": "NativeWidgets/hsv-live-wish-build19-result.json",
+      "sha256": "43d358a5bab2404d898be27e80cf20336962b9e9d466dd7dc7f81994026670f9"
+    },
+    {
+      "path": "Sources/StatBar/SBHSVWorkspaceLogic.swift",
+      "sha256": "657dc352bc6d17d98370e322423b0d0d1380d599c3a8833b3f8b4abc11f9a0fe"
+    },
+    {
+      "path": "Sources/StatBar/SBHSVWorkspaceView.swift",
+      "sha256": "d40f9dad5ff6d7bf4e4c2b511bab1780f0c74632b4e535e1365aa5cf2e774635"
+    },
+    {
+      "path": "Sources/StatBar/SBMatchdayHomeView.swift",
+      "sha256": "89abe56a6c3a2203d4678a4e52662d9d7f54978fd0ebb414a2863a33d73c5501"
+    },
+    {
+      "path": "Tests/StatBarTests/SBHSVWorkspaceTests.swift",
+      "sha256": "7223fb1a033c620a0a93a27c5a6b543c4513aa886ea288bbe68a4b54fc33631d"
+    },
+    {
+      "path": "docs/StatBar-Mac-Build19-HSV-Live-Wunsch.md",
+      "sha256": "ccdb5ddf9157bc4d7350de68581f7b03bf9bfdd44d18b66dd02ef09080ff666d"
+    }
+  ]
+}
