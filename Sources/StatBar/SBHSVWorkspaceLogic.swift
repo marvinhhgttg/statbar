@@ -17,7 +17,10 @@ struct SBHSVProjectedRow: Identifiable, Equatable {
     func includes(_ rank: Int) -> Bool { bestRank <= rank && rank <= worstRank }
 }
 enum SBHSVWorkspaceLogic {
-    static let wideMinimumWidth: CGFloat = 980
+    static let gameMinimumWidth: CGFloat = 440
+    static let tableWidth: CGFloat = 300
+    static let paneSpacing: CGFloat = 12
+    static let wideMinimumWidth: CGFloat = 760
     static func rankRange(_ points: [Int], at index: Int) -> ClosedRange<Int>? {
         guard points.indices.contains(index) else { return nil }
         let value = points[index]
@@ -60,5 +63,24 @@ enum SBHSVWorkspaceLogic {
             if $0.points != $1.points { return $0.points > $1.points }
             return $0.sourceRank < $1.sourceRank
         }
+    }
+}
+
+
+// Formatting only: never substitute an optimized outcome for a reported score.
+enum SBHSVCompactPresentation {
+    static func score(_ game: HSVFixture) -> String {
+        guard let home = game.homeScore, let away = game.awayScore, home >= 0, away >= 0 else { return "–:–" }
+        return "\(home):\(away)"
+    }
+    static func status(_ game: HSVFixture, now: Date) -> String {
+        let hasScore = game.homeScore.map { $0 >= 0 } == true && game.awayScore.map { $0 >= 0 } == true
+        if game.finished { return hasScore ? "Endstand" : "Ende · Stand fehlt" }
+        if hasScore { return "Gemeldet*" }
+        if let kickoff = game.kickoff, kickoff > now { return "Geplant " + kickoff.formatted(date: .omitted, time: .shortened) }
+        return "Status offen"
+    }
+    static func code(_ outcome: HSVSimOutcome) -> String {
+        switch outcome { case .home: return "1"; case .draw: return "X"; case .away: return "2" }
     }
 }

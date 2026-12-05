@@ -58,6 +58,57 @@ final class SBHSVWorkspaceTests: XCTestCase {
     func testClimbUsesSameValidatedPackage() throws { let d=data();let r=try result(d,goal:.climb);XCTAssertEqual(try SBHSVWorkspaceLogic.rows(d,result:r,boundary:16,goal:.climb).count,18) }
     func testMissingChoicesRejected() throws { let d=data();let r=try result(d);let bad=HSVFanJoint(round:r.round,count:r.count,equivalents:r.equivalents,best:r.best,lowGap:r.lowGap,highGap:r.highGap,choices:[:]);XCTAssertThrowsError(try SBHSVWorkspaceLogic.rows(d,result:bad,boundary:16,goal:.safety)) }
     func testWrongMetricRejected() throws { let d=data();let r=try result(d);let bad=HSVFanJoint(round:r.round,count:r.count,equivalents:r.equivalents,best:best,lowGap:r.lowGap,highGap:r.highGap,choices:r.choices);XCTAssertThrowsError(try SBHSVWorkspaceLogic.rows(d,result:bad,boundary:16,goal:.safety)) }
-    func testWideLayoutHasRoomForBothPanes() throws { XCTAssertGreaterThanOrEqual(SBHSVWorkspaceLogic.wideMinimumWidth,480+460+16) }
+    func testWideLayoutHasRoomForBothPanes() throws { XCTAssertGreaterThanOrEqual(SBHSVWorkspaceLogic.wideMinimumWidth,SBHSVWorkspaceLogic.gameMinimumWidth + SBHSVWorkspaceLogic.tableWidth + SBHSVWorkspaceLogic.paneSpacing) }
     func testFullMensRoundStillValidates() throws { let d=data(open:Set(1...9));let r=try result(d);XCTAssertEqual(r.count,19683);XCTAssertEqual(try SBHSVWorkspaceLogic.rows(d,result:r,boundary:16,goal:.safety).count,18) }
+}
+
+
+final class SBHSVCompactLayout17Tests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private func game(home: Int? = nil, away: Int? = nil, finished: Bool = false,
+                      kickoff: Date? = nil) -> HSVFixture {
+        HSVFixture(id: 1, home: "Hamburger SV", away: "Testverein", kickoff: kickoff,
+                   finished: finished, homeScore: home, awayScore: away, round: 12, sourceUpdate: nil)
+    }
+    func testMissingScoreIsNotInventedAsZeroZero() {
+        XCTAssertEqual(SBHSVCompactPresentation.score(game()), "–:–")
+    }
+    func testReportedZeroZeroIsVisible() {
+        XCTAssertEqual(SBHSVCompactPresentation.score(game(home: 0, away: 0)), "0:0")
+        XCTAssertEqual(SBHSVCompactPresentation.status(game(home: 0, away: 0), now: now), "Gemeldet*")
+    }
+    func testActualFinalScoreDoesNotUseAnOptimizedOutcome() {
+        let value = game(home: 0, away: 2, finished: true)
+        XCTAssertEqual(SBHSVCompactPresentation.score(value), "0:2")
+        XCTAssertEqual(SBHSVCompactPresentation.status(value, now: now), "Endstand")
+    }
+    func testNegativeReportedGoalsAreNotDisplayedAsValidScore() {
+        XCTAssertEqual(SBHSVCompactPresentation.score(game(home: -1, away: 0)), "–:–")
+    }
+    func testPartialScoreDoesNotInventMissingSide() {
+        XCTAssertEqual(SBHSVCompactPresentation.score(game(home: 1)), "–:–")
+        XCTAssertEqual(SBHSVCompactPresentation.score(game(away: 0)), "–:–")
+    }
+    func testFinalWithNoScoreIsExplicitlyIncomplete() {
+        XCTAssertEqual(SBHSVCompactPresentation.status(game(finished: true), now: now), "Ende · Stand fehlt")
+    }
+    func testScheduledGameIsNotLabeledLive() {
+        let value = game(kickoff: now.addingTimeInterval(3600))
+        XCTAssertTrue(SBHSVCompactPresentation.status(value, now: now).hasPrefix("Geplant "))
+        XCTAssertEqual(SBHSVCompactPresentation.score(value), "–:–")
+    }
+    func testStartedOrUndatedGameWithNoScoreHasUnknownStatus() {
+        XCTAssertEqual(SBHSVCompactPresentation.status(game(kickoff: now.addingTimeInterval(-3600)), now: now), "Status offen")
+        XCTAssertEqual(SBHSVCompactPresentation.status(game(), now: now), "Status offen")
+    }
+    func testCompactOutcomeCodesRetainAllThreeOutcomes() {
+        XCTAssertEqual(HSVSimOutcome.allCases.map { SBHSVCompactPresentation.code($0) }, ["1", "X", "2"])
+    }
+    func testCompactLayoutKeepsRoomForBothPanes() {
+        XCTAssertGreaterThanOrEqual(SBHSVWorkspaceLogic.gameMinimumWidth, 440)
+        XCTAssertGreaterThanOrEqual(SBHSVWorkspaceLogic.tableWidth, 300)
+        XCTAssertGreaterThanOrEqual(SBHSVWorkspaceLogic.wideMinimumWidth,
+            SBHSVWorkspaceLogic.gameMinimumWidth + SBHSVWorkspaceLogic.tableWidth + SBHSVWorkspaceLogic.paneSpacing)
+        XCTAssertLessThan(SBHSVWorkspaceLogic.wideMinimumWidth, 980)
+    }
 }

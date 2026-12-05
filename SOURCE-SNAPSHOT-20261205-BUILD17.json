@@ -1,0 +1,44 @@
+{
+  "snapshot": "StatBar macOS Build 17 compact Mein HSV layout",
+  "created_utc": "2026-12-05T14:14:22.619615+00:00",
+  "branch": "snapshot/build17-mein-hsv-kompakt-20261205",
+  "base_branch": "snapshot/build16-notch-anschluss-20261205",
+  "base_commit": "7aa9972d5283956a7e04d4c8c21fba2d789f8054",
+  "installed_by_this_helper": false,
+  "visual_test_passed": false,
+  "widget_or_ios_sources_modified": false,
+  "files": [
+    {
+      "path": "NativeWidgets/Host-Info.plist",
+      "sha256": "3bf6a59b8a72a9f90fbda1fe667e720670f167c8cf92c04032cbefebd619b816"
+    },
+    {
+      "path": "NativeWidgets/Widget-Info.plist",
+      "sha256": "07bfa90a72bdc9af8b04d25a7ac6b0ca7db6ab168fb6803502e614bc4c374acf"
+    },
+    {
+      "path": "NativeWidgets/hsv-compact-build17-result.json",
+      "sha256": "16dff709f528f9e8c41212450f6e38efcdfaffa8b29dcb9bd6a28fe90ea3ead8"
+    },
+    {
+      "path": "Sources/StatBar/SBHSVWorkspaceLogic.swift",
+      "sha256": "5cd389925cc99b0234ad608d81b65ffbe9edbce4028feb7312afd035319615ff"
+    },
+    {
+      "path": "Sources/StatBar/SBHSVWorkspaceView.swift",
+      "sha256": "d34f8adcf1fecffc46b330de81063ded811587b34472b51e7501a1b2b99b1f8f"
+    },
+    {
+      "path": "Sources/StatBar/SBMatchdayHomeView.swift",
+      "sha256": "3492aaff5483080d3fa31b52c3a2ba2631d4b50ae7d06a143ae00ff68674f1d1"
+    },
+    {
+      "path": "Tests/StatBarTests/SBHSVWorkspaceTests.swift",
+      "sha256": "5225314587ac49d23244dc545bad3d2ff5fe644715444dc3da010c597415b9c8"
+    },
+    {
+      "path": "docs/StatBar-Mac-Build17-MeinHSV-Kompakt.md",
+      "sha256": "bb2fe2cfe70c1f2bc65d9fe8be29d9e52a8a774d02f8cbd000b9ea6b28630f57"
+    }
+  ]
+}
