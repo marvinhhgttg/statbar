@@ -1,0 +1,32 @@
+{
+  "Sources/StatBar/MatchBoardViews.swift": {
+    "created": false,
+    "before": "1e7147d8f8dc6c482ce02a5d4ab0691fc00ed834591f261a913d2d509ea09350",
+    "after": "b0d0d4f3a47a955700bf8b3481f1048b0021ac5ac38e5fd6d94015f783cedfe2"
+  },
+  "Sources/StatBar/MatchDetailScene.swift": {
+    "created": false,
+    "before": "08056814ba524080c288b5a7edb812ec1c895db789191038c718aa4a277d7c90",
+    "after": "19a847fba38f0dcced193c5bb2eb7077567db247cfa3b67cc2f03ca1939819b2"
+  },
+  "Sources/StatBar/NotchScoreController.swift": {
+    "created": false,
+    "before": "80f5ba0dfa5a480c45a9655920712f2b7b269e764e27fcfc0da098d9a31a8cb6",
+    "after": "027e84387fbf8ad21fc238d24c703676688af250e1f7ef8ae74e0bd960480e2b"
+  },
+  "Sources/StatBar/SBPlannedClockLogic.swift": {
+    "created": true,
+    "before": null,
+    "after": "c3f924aa448da84546c45df8b5809804e067ac9cda0042b648e594cdcd2a1ab9"
+  },
+  "Sources/StatBar/SBPlannedClockBadge.swift": {
+    "created": true,
+    "before": null,
+    "after": "21e22242b16989b1ddc6005cab5070d1378fe69968d74839868ee7640837277e"
+  },
+  "Tests/StatBarTests/SBPlannedClockTests.swift": {
+    "created": true,
+    "before": null,
+    "after": "4e9e1dc72c9b9a94ea42cd5b9579f2726e27baac618521eec290d91d2e4a300b"
+  }
+}

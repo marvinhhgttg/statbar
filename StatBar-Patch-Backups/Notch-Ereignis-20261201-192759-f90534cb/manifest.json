@@ -1,0 +1,47 @@
+{
+  "Sources/StatBar/NotchHSVFocus.swift": {
+    "created": false,
+    "before": "d3d58e887a4996e9d637349753dbc76afd420cdbb5454839145b483b860e1c28",
+    "after": "8046fadd99d3cf711772cc14464f21ffa677f8eed21cf9c8c04d9c583ddd2f85"
+  },
+  "Sources/StatBar/MatchBoard.swift": {
+    "created": false,
+    "before": "18882b1c1885d08b68ab325fe52131a5434edc8c4baf93a9b294a683ca2a5e62",
+    "after": "827a0853abb7547db0a1471ad5c12e45e9b75676a9aac247e0f27c203ffe042a"
+  },
+  "Sources/StatBar/NotchScoreController.swift": {
+    "created": false,
+    "before": "06cfb79055bc2597921de5ad05817b9f3be7dc6bb7d9811396e1b47573fe0154",
+    "after": "a3462b20edb965cf4a64e7543e3c645457b2b7cd2b899e2fc49d68cfd078c7e6"
+  },
+  "Sources/StatBar/AppDelegate.swift": {
+    "created": false,
+    "before": "712385bd5dc5c5412d56a5144a77df434a986da36d9ed83f0f37063721715fd3",
+    "after": "f79ad2438fd730ca47ca0bf9163c7c2bab3ef5eb568803cc776238f9efcc15d6"
+  },
+  "Sources/StatBar/MatchNoticeEngine.swift": {
+    "created": false,
+    "before": "8dbd59c224a45b1b23562281b61919bd96e5bc214a99bc550212341afa8f3fdf",
+    "after": "8d286a3031cc30a623c6b4260ab9d153b718c33d821cfe8f85c7793693b0623a"
+  },
+  "Sources/StatBar/HSVFanCenter.swift": {
+    "created": false,
+    "before": "59b88a75d5a58aafebbee545d09353c5acb22b39e061f5d247b59baabe8ccde3",
+    "after": "68170146783319e99ebee31d0b44718b4642cabcdbfcbba59cdb36495eed7550"
+  },
+  "Sources/StatBar/SBNotchEventLogic.swift": {
+    "created": true,
+    "before": null,
+    "after": "5416faf8bf898f85a9768669b0ccfb53e9bcbaaf868affbc975da61b9e5ded23"
+  },
+  "Sources/StatBar/SBNotchEventFocus.swift": {
+    "created": true,
+    "before": null,
+    "after": "9ce97e8e9f8928968e02bed29e7f2cc8f46a24488abaab2ff1980bf0af0be7b7"
+  },
+  "Tests/StatBarTests/SBNotchEventFocusTests.swift": {
+    "created": true,
+    "before": null,
+    "after": "169ab53fcedde7f3eb02ff7737f6da2639500faae83db21b4dbd038d8e1b8cab"
+  }
+}

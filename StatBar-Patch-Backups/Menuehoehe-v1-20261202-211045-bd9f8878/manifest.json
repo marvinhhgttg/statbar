@@ -1,0 +1,17 @@
+{
+  "Sources/StatBar/PopupController.swift": {
+    "created": false,
+    "before": "9056a531dd661a56e1e3e4e29ca0524446f5bedc8192e662843d2733b7d66c5b",
+    "after": "8a86e4afef26e2f4f25b54abbce6800414da1b313575ca5a9a1d23dba5dda804"
+  },
+  "Sources/StatBar/SBPopupResizePolicy.swift": {
+    "created": true,
+    "before": null,
+    "after": "f308a1f7cd747d4e83229a282e10ab9f8c2729227f981964b142b6fcb29632c4"
+  },
+  "Tests/StatBarTests/SBPopupResizePolicyTests.swift": {
+    "created": true,
+    "before": null,
+    "after": "baafa989156d74f0d22a67c3cf1d73a231fb1e62c7dfe61e88aef950b172b9bf"
+  }
+}

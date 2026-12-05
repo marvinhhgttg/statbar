@@ -19,6 +19,7 @@ import Foundation
 /// image path in `AppDelegate`; their string entries here are the text fallback
 /// used for width math and when a crest hasn't loaded yet.
 enum DisplayMode: String, CaseIterable, Codable, Identifiable {
+    case iconOnly
     case scoreOnly
     case teamScore
     case detailed
@@ -41,6 +42,7 @@ enum DisplayMode: String, CaseIterable, Codable, Identifiable {
 
     var displayName: String {
         switch self {
+        case .iconOnly: return "Nur App-Symbol"
         case .scoreOnly: return "Score"
         case .teamScore: return "Teams + Score"
         case .detailed: return "Detailed"
@@ -53,6 +55,7 @@ enum DisplayMode: String, CaseIterable, Codable, Identifiable {
 
     var subtitle: String {
         switch self {
+        case .iconOnly: return "Nur StatBar-Symbol; Ergebnisse stehen an der Notch und im Popup."
         case .scoreOnly: return "Score only"
         case .teamScore: return "Short team names + score"
         case .detailed: return "Teams, score, and game clock"
@@ -68,7 +71,8 @@ enum DisplayMode: String, CaseIterable, Codable, Identifiable {
     /// `matches` is already filtered to active sports and ranked by Smart Focus,
     /// so the first live/final match is the focus pick.
     func menuBarCandidates(for matches: [Match]) -> [String] {
-        let liveOrFinal = matches.filter { $0.status == "live" || $0.status == "final" }
+        if self == .iconOnly { return [""] }
+        let liveOrFinal = matches.filter { $0.hasReportedScore }
         guard let primary = liveOrFinal.first else {
             return ["StatBar"]
         }
@@ -84,6 +88,7 @@ enum DisplayMode: String, CaseIterable, Codable, Identifiable {
         let detailed = context.isEmpty ? teams : "\(teams) · \(context)"
 
         switch self {
+        case .iconOnly: return [""]
         case .scoreOnly:
             return [score, emoji]
         case .teamScore:
@@ -108,6 +113,7 @@ enum DisplayMode: String, CaseIterable, Codable, Identifiable {
     /// reads "ARS vs CHE · 7:30 PM" instead of a fake 0–0. Generic copy ("vs",
     /// time) — no league/broadcaster marks.
     func upcomingMenuBarCandidates(for match: Match) -> [String] {
+        if self == .iconOnly { return [""] }
         let emoji = match.sport.emoji
         let start = match.menuBarStartText
         let teams = "\(match.homeTeam) vs \(match.awayTeam)"
@@ -115,6 +121,7 @@ enum DisplayMode: String, CaseIterable, Codable, Identifiable {
         let detailed = "\(teams) · \(start)"
 
         switch self {
+        case .iconOnly: return [""]
         case .scoreOnly:
             return [start, emoji]
         case .teamScore:
@@ -135,6 +142,7 @@ enum DisplayMode: String, CaseIterable, Codable, Identifiable {
     /// Compact game-state label for the menu bar: "FT"/"AET" (soccer full-time),
     /// or the live game clock ("78'", "45'+2"). Empty when there's nothing useful.
     static func contextLabel(for match: Match) -> String {
+        if match.hasUnconfirmedStatus { return "Stand · Status offen" }
         if match.status == "final" { return MatchFocus.isOvertime(match) ? "AET" : "FT" }
         if match.isLive, MatchFocus.isOvertime(match) { return "OT" }
         let clock = match.gameClock.trimmingCharacters(in: .whitespaces)
@@ -144,6 +152,7 @@ enum DisplayMode: String, CaseIterable, Codable, Identifiable {
     /// Static example used in the Settings preview, independent of live data.
     var previewExample: String {
         switch self {
+        case .iconOnly: return "App-Symbol"
         case .scoreOnly: return "2–1"
         case .teamScore: return "ARS 2–1 CHE"
         case .detailed: return "ARS 2–1 CHE · 78'"

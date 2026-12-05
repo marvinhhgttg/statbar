@@ -4,10 +4,12 @@ import Foundation
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    static var unifiedPopupController: PopupController? { (NSApp.delegate as? AppDelegate)?.popupController }
+
     private var statusItem: NSStatusItem!
     private var popupController: PopupController!
     private let refreshManager = DataRefreshManager()
-    private let settingsWindowController = SettingsWindowController()
+    private lazy var settingsWindowController = SettingsWindowController()
     private let onboardingWindowController = OnboardingWindowController()
     private var latestMatches: [Match] = []
     /// matchID → when the app first saw that match as final. The snapshot feed
@@ -41,6 +43,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let launchStart = Date()
+        FrauenBundesligaMigration.applyOnce()
+        SBPokalMigration.applyOnce()
         NSApp.setActivationPolicy(.accessory)
         installEditMenu()
 
@@ -54,10 +58,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.button?.toolTip = "StatBar"
         statusItem.button?.target = self
         statusItem.button?.action = #selector(togglePopup(_:))
+        statusItem.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         statusItem.button?.alignment = .center
+        migrateIconAndNotchAppearanceOnce()
         updateMenuBarLabel(matches: [])
 
         popupController = PopupController(statusItem: statusItem)
+        HSVFanCenter.shared.onSelectionChanged = { [weak self] in
+            guard let self else { return }
+            self.updateMenuBarLabel(matches: self.latestMatches)
+            self.popupController?.objectWillChange.send()
+        }
+        NotchScoreController.shared.onHide = { [weak self] in
+            self?.popupController?.dismissNotchIfNeeded()
+        }
+        MatchBoard.shared.onSelectionChanged = { [weak self] in
+            guard let self else { return }
+            self.updateMenuBarLabel(matches: self.latestMatches)
+            self.popupController?.objectWillChange.send()
+        }
+        MatchBoard.shared.onRequestRefresh = { [weak self] in self?.refreshManager.refreshImmediately() }
+        MatchBoard.shared.onOpenMatch = { [weak self] match in self?.popupController?.showMatch(match) }
         popupController.onOpenSettings = { [weak self] in
             self?.settingsWindowController.show()
         }
@@ -98,9 +119,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settingsWindowController.onPreferencesChanged = { [weak self] in
             guard let self else { return }
             self.updateMenuBarLabel(matches: self.latestMatches)
+            self.popupController.objectWillChange.send()
+            self.refreshManager.refreshImmediately()
         }
 
-        let checkForUpdates: () -> Void = { FreeUpdateChecker.shared.checkForUpdates() }
+        let checkForUpdates: () -> Void = { } // Custom OpenLigaDB build: do not install upstream releases.
         settingsWindowController.onCheckForUpdates = checkForUpdates
 
         // Popup quick actions: refresh, check for updates (settings is wired
@@ -114,6 +137,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self else { return }
             let previous = self.latestMatches
             self.latestMatches = matches
+            NotchHSVFocus.shared.ingest(matches)
+            HSVFanCenter.shared.ingest(matches)
             self.updateMenuBarLabel(matches: matches)
             self.popupController.update(matches: matches)
             NotificationService.shared.process(previous: previous, current: matches)
@@ -136,6 +161,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         refreshManager.start()
+        HSVAnalysisManager.shared.start()
+        HSVFanCenter.shared.start()
+        #if STATBAR_NATIVE_WIDGETS
+        SBWHSVHost.shared.start()
+        #endif
     }
 
     /// First launch: run onboarding, which requests notification permission at
@@ -152,6 +182,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.popupController.update(matches: self.latestMatches)
         }
         onboardingWindowController.show()
+    }
+
+    /// Apply this requested appearance once; preserve later user choices.
+    private func migrateIconAndNotchAppearanceOnce() {
+        let defaults = UserDefaults.standard
+        let key = "StatBar.IconNotchAppearanceMigrated.v1"
+        guard !defaults.bool(forKey: key) else { return }
+        let prefs = UserPreferencesManager.shared
+        var config = MatchBoard.shared.config
+        defaults.set(["displayMode": prefs.displayMode.rawValue,
+                      "notchWidth": config.notchWidth] as [String: Any],
+                     forKey: "StatBar.IconNotchAppearancePrevious.v1")
+        // Mark first so preference callbacks cannot repeat this migration.
+        defaults.set(true, forKey: key)
+        prefs.displayMode = .iconOnly
+        config.notchWidth = StatusNotchAppearancePolicy.initialWidth(existing: config.notchWidth)
+        MatchBoard.shared.config = config
     }
 
     private func updateMenuBarLabel(matches: [Match]) {
@@ -196,7 +243,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         //  • Companion — Auto Focus on and the user follows teams: track *their*
         //    team through the season (live → full-time for a grace window → that
         //    team's next fixture), instead of the globally hottest game.
-        let pinnedMatch: Match? = {
+        let legacyPinnedMatch: Match? = {
             if !prefs.autoFocusEnabled, let pinnedID = prefs.manualFocusMatchID {
                 return prioritized.first(where: { $0.matchID == pinnedID })
             }
@@ -211,13 +258,53 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             return nil
         }()
-        if let pinnedMatch, let idx = prioritized.firstIndex(where: { $0.matchID == pinnedMatch.matchID }) {
+        if let pinnedMatch = legacyPinnedMatch, let idx = prioritized.firstIndex(where: { $0.matchID == pinnedMatch.matchID }) {
             prioritized.insert(prioritized.remove(at: idx), at: 0)
+        }
+
+        // StatBar notch sides v1
+        // Reuse the exact selection already computed for the menu bar.
+        let fallbackMatch = legacyPinnedMatch ?? prioritized.first(where: { $0.hasReportedScore })
+        let boardMatch = MatchBoard.shared.update(matches: visible, fallback: fallbackMatch)
+        let currentMenuMatch = HSVFanCenter.shared.focus(fallback: boardMatch, candidates: visible)
+        if let selected = currentMenuMatch {
+            prioritized.removeAll { $0.matchID == selected.matchID }
+            prioritized.insert(selected, at: 0)
+        }
+        let pinnedMatch = currentMenuMatch
+        popupController?.menuBarSelection = currentMenuMatch
+        NotchScoreController.shared.update(
+            match: currentMenuMatch,
+            onClick: { [weak self] in
+                guard let self, let selected = NotchScoreController.shared.displayedMatch ?? NotchHSVFocus.shared.resolve(suggested: currentMenuMatch) else { return }
+                self.popupController?.toggleNotchMatch(selected)
+            }
+        )
+
+        if HSVFanCenter.shared.spoiler || (HSVFanCenter.shared.settings.enabled && HSVFanCenter.shared.settings.focus != .conference && currentMenuMatch == nil) {
+            button.image = Self.menuBarIcon(); button.imagePosition = .imageOnly
+            button.attributedTitle = NSAttributedString(string: "")
+            button.toolTip = HSVFanCenter.shared.spoiler ? "HSV · Spoilerschutz aktiv" : "HSV · keine aktuelle Partie verfügbar"
+            statusItem.length = (button.image?.size.width ?? 18) + 8
+            reserveKey = "hsvFanSafe"; reservedWidth = statusItem.length
+            return
+        }
+        // Selection and Notch update above must also run in icon-only mode.
+        if prefs.displayMode == .iconOnly {
+            button.image = Self.menuBarIcon()
+            button.imagePosition = .imageOnly
+            button.attributedTitle = NSAttributedString(string: "")
+            button.toolTip = "StatBar · Linksklick: Übersicht · Rechtsklick: Hauptmenü"
+            let width = (button.image?.size.width ?? 18) + 8
+            reserveKey = "iconOnly"
+            reservedWidth = width
+            statusItem.length = width
+            return
         }
 
         // A pinned game that hasn't started yet: show "ARS vs CHE · 7:30 PM" rather
         // than the idle icon, so the user sees the match they're waiting on.
-        if let pinnedMatch, !pinnedMatch.isLive, !pinnedMatch.isFinal {
+        if let pinnedMatch, !pinnedMatch.hasReportedScore {
             button.image = nil
             button.imagePosition = .noImage
             let font = Self.menuBarFont()
@@ -238,7 +325,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // with the app icon (full-color, recognizable) instead of a "StatBar"
         // string. The icon reserves a fixed square so the swap to/from text
         // doesn't jitter neighboring menu-bar items.
-        let hasGame = prioritized.contains { $0.status == "live" || $0.status == "final" }
+        let hasGame = prioritized.contains { $0.hasReportedScore }
         if !hasGame {
             button.image = Self.menuBarIcon()
             button.imagePosition = .imageOnly
@@ -258,7 +345,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // because logos are images, not measurable strings; falls through to the
         // text path below only if there's no primary game (already guarded).
         if prefs.displayMode.usesLogos,
-           let primary = prioritized.first(where: { $0.status == "live" || $0.status == "final" }) {
+           let primary = prioritized.first(where: { $0.hasReportedScore }) {
             let title = menuBarLogoTitle(for: primary, mode: prefs.displayMode)
             button.attributedTitle = title
             let key = "\(prefs.displayMode.rawValue)|\(primary.matchID)"
@@ -284,7 +371,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Favorite-team visual priority: bold the followed side's token inside
         // the title (typography, not a badge) so a glance lands on your team.
         let attributed = NSMutableAttributedString(string: chosen, attributes: [.font: font])
-        if let primary = prioritized.first(where: { $0.status == "live" || $0.status == "final" }),
+        if let primary = prioritized.first(where: { $0.hasReportedScore }),
            let side = MatchFocus.followedSide(primary, followedTeams: prefs.followedTeams) {
             let range = (chosen as NSString).range(of: side)
             if range.location != NSNotFound {
@@ -293,6 +380,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         button.attributedTitle = attributed
+        if let primary = prioritized.first { button.toolTip = primary.detail }
 
         // Stable width: reserve a fixed length per selection so digit-count
         // changes don't shove neighboring menu-bar items. Monospaced digits keep
@@ -392,6 +480,119 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func togglePopup(_ sender: AnyObject?) {
-        popupController.show()
+        if let event = NSApp.currentEvent,
+           StatusIconClickPolicy.opensContextMenu(type: event.type, modifiers: event.modifierFlags) {
+            showStatusIconContextMenu()
+        } else {
+            popupController.show()
+        }
+    }
+
+    private func showStatusIconContextMenu() {
+        guard let button = statusItem.button else { return }
+        popupController.dismiss()
+        let menu = NSMenu(title: "StatBar")
+        menu.autoenablesItems = false
+        menu.font = NSFont.systemFont(ofSize: 16)
+        for group in SBMenuGroup.allCases {
+            if !menu.items.isEmpty { menu.addItem(.separator()) }
+            let heading = NSMenuItem(title: group.rawValue, action: nil, keyEquivalent: "")
+            heading.isEnabled = false
+            heading.attributedTitle = NSAttributedString(string: group.rawValue,
+                attributes: [.font: NSFont.systemFont(ofSize: 14, weight: .semibold), .foregroundColor: NSColor.secondaryLabelColor])
+            menu.addItem(heading)
+            for command in SBCommand.allCases where command.group == group && command != .conference {
+                let item = NSMenuItem(title: command == .spoiler && HSVFanCenter.shared.spoiler ? "Spoilerschutz beenden" : command.title,
+                    action: #selector(performMainMenuCommand(_:)), keyEquivalent: command == .settings ? "," : (command == .quit ? "q" : ""))
+                item.target = self; item.representedObject = command.rawValue
+                item.keyEquivalentModifierMask = .command
+                item.isEnabled = SBCommandRouter.enabled(command)
+                item.state = command == .spoiler && HSVFanCenter.shared.spoiler ? .on : .off
+                item.image = NSImage(systemSymbolName: command.symbol, accessibilityDescription: command.title)?
+                    .withSymbolConfiguration(NSImage.SymbolConfiguration(hierarchicalColor: command == .quit ? .systemRed : .systemBlue))
+                menu.addItem(item)
+            }
+        }
+        // Do not assign statusItem.menu: the regular left-click must keep its popup.
+        let position = NSPoint(x: button.bounds.minX,
+            y: button.isFlipped ? button.bounds.maxY + 4 : button.bounds.minY - 4)
+        // Competitions live in the single games filter, not as extra primary destinations.
+        _ = menu.popUp(positioning: nil, at: position, in: button)
+    }
+
+    @objc private func performMainMenuCommand(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let command = SBCommand(rawValue: raw) else { return }
+        SBCommandRouter.perform(command)
+    }
+    static func openFocusedMatchdayFixture(_ fixture: HSVFixture, league: HSVSimLeague) {
+        guard !HSVFanCenter.shared.spoiler,
+              let match = HSVFanCenter.shared.match(fixture, league: league),
+              let app = NSApp.delegate as? AppDelegate else { return }
+        app.popupController?.showMatch(match)
+    }
+
+    static func openDFBPokalMatch(_ match: Match) {
+        guard !HSVFanCenter.shared.spoiler, let app = NSApp.delegate as? AppDelegate else { return }
+        app.popupController?.showMatch(match)
+    }
+
+    static func browseCompetitionQuickly(_ leagueID: String?) {
+        guard !HSVFanCenter.shared.spoiler, let app = NSApp.delegate as? AppDelegate else { return }
+        app.popupController?.showCompetitionQuickly(leagueID)
+    }
+
+    static func dismissTransientInterface() {
+        (NSApp.delegate as? AppDelegate)?.popupController?.dismiss()
+    }
+
+    static func performInterfaceCommand(_ command: SBCommand, league: HSVSimLeague? = nil) {
+        guard SBCommandRouter.enabled(command) else { return }
+        let app = NSApp.delegate as? AppDelegate
+        let chosen = league ?? HSVFanCenter.shared.settings.effectiveLeague
+        if ![SBCommand.games, .refresh, .spoiler].contains(command) { app?.popupController?.dismiss() }
+        switch command {
+        case .home: HSVFanWindow.shared.show()
+        case .games: SBUnifiedWindow.shared.show(section: .games, mode: .all)
+        case .tables: TablesWindow.shared.show(leagueID: league?.rawValue ?? SBUnifiedNavigation.shared.tableLeagueID)
+        case .check: HSVAnalysisWindow.shared.show()
+        case .simulation: HSVSimulationWindow.shared.show(league: chosen)
+        case .conference: MatchBoardWindow.shared.show()
+        case .mail:
+            guard let report = HSVAnalysisManager.shared.report else { return }
+            HSVAnalysisWindow.shared.show()
+            SBMailPresentation.shared.prepare(report)
+        case .refresh:
+            app?.refreshManager.refreshImmediately()
+            HSVFanCenter.shared.refresh(force: true)
+        case .spoiler: HSVFanCenter.shared.settings.spoiler.toggle()
+        case .settings: app?.settingsWindowController.show()
+        case .quit: NSApp.terminate(nil)
+        }
+    }
+
+    @objc private func openHSVFanCenter(_ sender: NSMenuItem) {
+        popupController.dismiss(); HSVFanWindow.shared.show()
+    }
+
+    @objc private func openSimulatorFromStatusIcon(_ sender: NSMenuItem) {
+        popupController.dismiss()
+        HSVSimulationWindow.shared.show()
+    }
+
+    static func showHSVCheckFromMenu() {
+        if let app = NSApp.delegate as? AppDelegate { app.popupController?.dismiss() }
+        HSVAnalysisWindow.shared.show()
+    }
+
+    @objc private func openHSVCheckFromStatusIcon(_ sender: NSMenuItem) {
+        Self.showHSVCheckFromMenu()
+    }
+
+    @objc private func openSettingsFromStatusIcon(_ sender: NSMenuItem) {
+        popupController.openSettings()
+    }
+
+    @objc private func quitFromStatusIcon(_ sender: NSMenuItem) {
+        popupController.quitApp()
     }
 }

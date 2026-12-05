@@ -33,6 +33,9 @@ struct GetScoresIntent: AppIntent {
         if !live.isEmpty {
             return live.prefix(3).map(line).joined(separator: ". ")
         }
+        if let reported = ranked.first(where: { $0.hasUnconfirmedStatus }) {
+            return "Gemeldeter Stand: \(line(reported)). Live-Status nicht bestätigt."
+        }
         if let next = ranked.first(where: { !$0.isLive && !$0.isFinal }) {
             return "Nothing live. Next up: \(line(next))."
         }
@@ -43,6 +46,10 @@ struct GetScoresIntent: AppIntent {
     }
 
     static func line(_ m: Match) -> String {
+        if m.hasUnconfirmedStatus {
+            if !m.hasReportedScore { return "Spielstand fehlt; Status offen" }
+            return "\(m.homeTeam) \(m.homeScore)–\(m.awayScore) \(m.awayTeam), Status offen"
+        }
         if m.isLive {
             let clock = m.gameClock.isEmpty ? "" : " (\(m.gameClock))"
             return "\(m.homeTeam) \(m.homeScore)–\(m.awayScore) \(m.awayTeam)\(clock)"

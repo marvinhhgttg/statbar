@@ -58,7 +58,7 @@ struct OnboardingView: View {
                 .padding(.vertical, 16)
         }
         .frame(width: 480, height: 560)
-        .background(.regularMaterial)
+        .background(Color.clear)
     }
 
     /// Slim top progress bar — fill grows with each step.
@@ -101,9 +101,9 @@ struct OnboardingView: View {
                 }
             VStack(spacing: Theme.Spacing.sm) {
                 Text("Welcome to StatBar")
-                    .font(.largeTitle.weight(.bold))
+                    .sbFont(28, weight: .bold)
                 Text("Live scores in your menu bar. Here's what's happening right now.")
-                    .font(.title3)
+                    .sbFont(20)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -142,7 +142,7 @@ struct OnboardingView: View {
         let showScore = match.isLive || match.isFinal
         return HStack(spacing: Theme.Spacing.md) {
             Text(previewState(match))
-                .font(.caption2.weight(.semibold))
+                .sbFont(14, weight: .semibold)
                 .foregroundStyle(match.isLive ? Theme.live : .secondary)
                 .frame(width: 38, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
@@ -154,11 +154,11 @@ struct OnboardingView: View {
 
     private func previewTeam(_ name: String, _ score: Int, show: Bool) -> some View {
         HStack(spacing: Theme.Spacing.sm) {
-            Text(name).font(.callout.weight(.medium)).lineLimit(1)
+            Text(name).sbFont(16, weight: .medium).lineLimit(1)
             Spacer(minLength: 4)
             if show {
                 Text("\(score)")
-                    .font(.callout.weight(.bold))
+                    .sbFont(16, weight: .bold)
                     .monospacedDigit()
             }
         }
@@ -211,7 +211,7 @@ struct OnboardingView: View {
             HStack(spacing: Theme.Spacing.md) {
                 LogoView(leagueID: league.id, label: league.displayName, size: 22)
                 Text(league.displayName)
-                    .font(.body.weight(.medium))
+                    .sbFont(16, weight: .medium)
                     .lineLimit(1)
                 Spacer(minLength: 2)
                 Image(systemName: on ? "checkmark.circle.fill" : "circle")
@@ -256,7 +256,7 @@ struct OnboardingView: View {
     private func teamChip(_ team: Team) -> some View {
         HStack(spacing: Theme.Spacing.sm) {
             LogoView(team: team, size: 18)
-            Text(team.label).font(.caption).lineLimit(1)
+            Text(team.label).sbFont(14).lineLimit(1)
             Button {
                 followed.removeAll { $0 == team }
             } label: {
@@ -323,7 +323,7 @@ struct OnboardingView: View {
                 HStack {
                     Spacer()
                     Text(displayMode.previewExample)
-                        .font(.system(.callout, design: .rounded).weight(.semibold))
+                        .font(.system(.callout, design: .default).weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(.trailing, Theme.Spacing.lg)
                         .contentTransitionNumeric()
@@ -341,9 +341,9 @@ struct OnboardingView: View {
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(mode.displayName).font(.body.weight(.semibold))
+                    Text(mode.displayName).sbFont(16, weight: .semibold)
                     Text(mode.previewExample)
-                        .font(.system(.callout, design: .rounded))
+                        .font(.system(.callout, design: .default))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -359,14 +359,14 @@ struct OnboardingView: View {
         VStack(spacing: Theme.Spacing.xl) {
             Spacer()
             Image(systemName: "bell.badge.fill")
-                .font(.system(size: 60))
+                .sbFont(60)
                 .symbolRenderingMode(.multicolor)
                 .foregroundStyle(Color.accentColor)
             VStack(spacing: Theme.Spacing.md) {
                 Text("Stay in the loop")
-                    .font(.largeTitle.weight(.bold))
+                    .sbFont(28, weight: .bold)
                 Text("Get notified when your teams play, score, or finish. Fine-tune this later in Settings.")
-                    .font(.title3)
+                    .sbFont(20)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -380,7 +380,7 @@ struct OnboardingView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, Theme.Spacing.md)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(SBButtonStyle(prominent: true))
                 .controlSize(.large)
 
                 Button("Maybe later") { finish(requestNotifications: false) }
@@ -403,12 +403,12 @@ struct OnboardingView: View {
             }
             Spacer()
             Text("Step \(step + 1) of \(lastStep + 1)")
-                .font(.caption.weight(.medium))
+                .sbFont(14, weight: .medium)
                 .foregroundStyle(.tertiary)
             Spacer()
             if step < lastStep {
                 Button(step == 0 ? "Get Started" : "Continue") { advance() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(SBButtonStyle(prominent: true))
                     .keyboardShortcut(.defaultAction)
             } else {
                 Color.clear.frame(width: 1, height: 1)
@@ -449,8 +449,8 @@ struct OnboardingView: View {
     @ViewBuilder
     private func stepScaffold<C: View>(title: String, subtitle: String, @ViewBuilder content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Text(title).font(.title.weight(.bold))
-            Text(subtitle).font(.callout).foregroundStyle(.secondary)
+            Text(title).sbFont(22, weight: .bold)
+            Text(subtitle).sbFont(16).foregroundStyle(.secondary)
             content()
                 .padding(.top, Theme.Spacing.lg)
         }

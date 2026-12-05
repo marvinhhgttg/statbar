@@ -10,7 +10,7 @@ final class SettingsViewModel: ObservableObject {
     @Published var enabledLeagues: Set<String> { didSet { prefs.enabledLeagues = enabledLeagues; notifyChange() } }
     @Published var followedTeams: [Team] { didSet { prefs.followedTeams = followedTeams; notifyChange() } }
     @Published var autoFocusEnabled: Bool { didSet { prefs.autoFocusEnabled = autoFocusEnabled; notifyChange() } }
-    @Published var notifyMatchStarting: Bool { didSet { prefs.notifyMatchStarting = notifyMatchStarting } }
+    @Published var notifyMatchStarting: Bool { didSet { prefs.notifyMatchStarting = notifyMatchStarting; notifyChange() } }
     @Published var notifyFinalScore: Bool { didSet { prefs.notifyFinalScore = notifyFinalScore } }
     @Published var notifyGoals: Bool { didSet { prefs.notifyGoals = notifyGoals } }
     @Published var refreshSpeed: RefreshSpeed { didSet { prefs.refreshSpeed = refreshSpeed } }
@@ -83,17 +83,26 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 24) {
                 brandHeader
                 displaySection
+                SBWindowAppearanceSettings()
+                PopupBackgroundSettingsView()
+                HSVFanSettingsView()
                 focusSection
+                section("Notch und angeheftete Spiele") { NotchPreferencesView() }
+                Button("Konferenz und meine Vereine öffnen …") { MatchBoardWindow.shared.show() }
+                Button("HSV-KI-Spieltagscheck …") { HSVAnalysisWindow.shared.show() }
                 sportsSection
                 teamsSection
                 notificationsSection
                 generalSection
                 if showDebugPanel { debugSection }
             }
+            .frame(maxWidth: 760, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .center)
             .padding(24)
         }
-        .frame(minWidth: 460, minHeight: 560)
+        .frame(minWidth: 500, minHeight: 500)
         .environment(\.dynamicTypeSize, viewModel.largeText ? .xLarge : .medium)
+        .matchdayScreen()
     }
 
     // MARK: - Brand header
@@ -101,24 +110,21 @@ struct SettingsView: View {
     /// App identity row at the top of Settings — logo + name + version. Doubles
     /// as the lightweight "About" surface for a menu-bar app with no menu.
     private var brandHeader: some View {
-        HStack(spacing: 12) {
-            AppLogoView(size: 44)
-            VStack(alignment: .leading, spacing: 1) {
-                Text("StatBar")
-                    .font(.title3.weight(.semibold))
-                Text("Version \(appVersion)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        HStack(spacing: 15) {
+            AppLogoView(size: 48)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Einstellungen").sbFont(26, weight: .bold)
+                Text("StatBar · Version \(appVersion)").sbFont(16).foregroundStyle(.secondary)
             }
             Spacer()
-        }
+        }.padding(.bottom, 5)
     }
 
     // MARK: - Display
 
     private var displaySection: some View {
-        section("Menu Bar Style") {
-            Picker("Menu Bar Style", selection: $viewModel.displayMode) {
+        section("Darstellung der Menüleiste") {
+            Picker("Darstellung der Menüleiste", selection: $viewModel.displayMode) {
                 ForEach(DisplayMode.allCases) { mode in
                     Text(mode.displayName).tag(mode)
                 }
@@ -126,18 +132,18 @@ struct SettingsView: View {
             .pickerStyle(.menu)
 
             Text(viewModel.displayMode.subtitle)
-                .font(.caption)
+                .sbFont(14)
                 .foregroundStyle(.secondary)
 
             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                Text("Menu bar preview")
-                    .font(.caption2)
+                Text("Vorschau der Menüleiste")
+                    .sbFont(14)
                     .foregroundStyle(.secondary)
                 ZStack(alignment: .trailing) {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(.black.opacity(0.85))
                     Text(viewModel.displayMode.previewExample)
-                        .font(.system(.callout, design: .rounded).weight(.semibold))
+                        .font(.system(.callout, design: .default).weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(.trailing, Theme.Spacing.lg)
                 }
@@ -150,13 +156,13 @@ struct SettingsView: View {
     // MARK: - Focus
 
     private var focusSection: some View {
-        section("Smart Focus") {
-            Toggle("Automatic Smart Focus", isOn: $viewModel.autoFocusEnabled)
+        section("Intelligenter Fokus") {
+            Toggle("Relevante Partie automatisch auswählen", isOn: $viewModel.autoFocusEnabled)
                 .toggleStyle(.switch)
             Text(viewModel.autoFocusEnabled
-                 ? "StatBar automatically surfaces the most relevant live game."
-                 : "Auto Focus is off. The game you pick in the popup stays put.")
-                .font(.caption)
+                 ? "StatBar wählt automatisch eine relevante Partie aus. Ein bestätigter Live-Spielstatus wird nicht vorausgesetzt."
+                 : "Die automatische Auswahl ist aus. Deine ausgewählte Partie bleibt im Fokus.")
+                .sbFont(14)
                 .foregroundStyle(.secondary)
         }
     }
@@ -164,16 +170,16 @@ struct SettingsView: View {
     // MARK: - Sports
 
     private var sportsSection: some View {
-        section("Leagues") {
-            Text("Toggle leagues on or off. Only enabled leagues are polled; Smart Focus picks the most relevant live game across them.")
-                .font(.caption)
+        section("Wettbewerbe") {
+            Text("Nur aktivierte Ligen werden abgefragt. Die automatische Auswahl berücksichtigt die verfügbaren Begegnungen dieser Ligen.")
+                .sbFont(14)
                 .foregroundStyle(.secondary)
 
             ForEach(LeagueCatalog.supportedSports, id: \.self) { sport in
                 VStack(alignment: .leading, spacing: 6) {
                     if LeagueCatalog.supportedSports.count > 1 {
                         Text("\(sport.emoji)  \(sport.displayName.uppercased())")
-                            .font(.caption2.weight(.semibold))
+                            .sbFont(14, weight: .semibold)
                             .foregroundStyle(.tertiary)
                             .padding(.top, 4)
                     }
@@ -200,10 +206,10 @@ struct SettingsView: View {
     // MARK: - Teams
 
     private var teamsSection: some View {
-        section("Teams") {
+        section("Vereine") {
             HStack {
-                Text("Followed teams")
-                    .font(.caption)
+                Text("Meine Vereine")
+                    .sbFont(14)
                     .foregroundStyle(.secondary)
                 Spacer()
                 Text("\(viewModel.followedTeams.count)/\(UserPreferencesManager.maxFollowedTeams)")
@@ -212,8 +218,8 @@ struct SettingsView: View {
             }
 
             if viewModel.followedTeams.isEmpty {
-                Text("No teams followed yet.")
-                    .font(.caption)
+                Text("Noch keine Vereine ausgewählt.")
+                    .sbFont(14)
                     .foregroundStyle(.secondary)
             } else {
                 FlowChips(teams: viewModel.followedTeams) { team in
@@ -224,13 +230,13 @@ struct SettingsView: View {
             HStack {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
-                TextField("Search teams to follow", text: $viewModel.searchQuery)
+                TextField("Vereine zum Folgen suchen", text: $viewModel.searchQuery)
                     .textFieldStyle(.roundedBorder)
             }
 
             if viewModel.teamLimitReached {
                 Text("You can follow up to \(UserPreferencesManager.maxFollowedTeams) teams. Remove one to add more.")
-                    .font(.caption)
+                    .sbFont(14)
                     .foregroundStyle(.orange)
             }
 
@@ -255,7 +261,7 @@ struct SettingsView: View {
                     }
                     if viewModel.searchResults.isEmpty {
                         Text("No teams match \"\(viewModel.searchQuery)\".")
-                            .font(.caption)
+                            .sbFont(14)
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.vertical, 6)
@@ -271,46 +277,50 @@ struct SettingsView: View {
     // MARK: - Notifications
 
     private var notificationsSection: some View {
-        section("Notifications") {
-            Toggle("Match starting (followed teams)", isOn: $viewModel.notifyMatchStarting)
-            Toggle("Final score (followed teams)", isOn: $viewModel.notifyFinalScore)
-            Toggle("Goals scored", isOn: $viewModel.notifyGoals)
-        }
+        section("Mitteilungen") { MatchNoticeSettings() }
     }
 
     // MARK: - General
 
     private var generalSection: some View {
-        section("General") {
-            LaunchAtLogin.Toggle("Launch at Login")
+        section("Allgemein") {
+            LaunchAtLogin.Toggle("Bei der Anmeldung starten")
 
-            Toggle("Larger text", isOn: $viewModel.largeText)
+            Toggle("Größere Schrift", isOn: $viewModel.largeText)
                 .toggleStyle(.switch)
-            Text("Increases the size of scores and labels in the popup for easier reading.")
-                .font(.caption)
+            Text("Vergrößert Spielstände und unterstützt größere Beschriftungen für bessere Lesbarkeit.")
+                .sbFont(14)
                 .foregroundStyle(.secondary)
 
-            Picker("Refresh speed", selection: $viewModel.refreshSpeed) {
+            Picker("Aktualisierung", selection: $viewModel.refreshSpeed) {
                 ForEach(RefreshSpeed.allCases) { speed in
                     Text(speed.displayName).tag(speed)
                 }
             }
             .pickerStyle(.menu)
-            .font(.callout)
+            .sbFont(16)
 
             Text(viewModel.refreshSpeed.subtitle)
-                .font(.caption)
+                .sbFont(14)
+                .foregroundStyle(.secondary)
+            Text("Daten: OpenLigaDB. Tore, Tabellen, Saisonform und direkte Ligaduelle nach Verfügbarkeit. Keine angebundenen Karten, Wechsel, Aufstellungen oder Ballbesitz-/Schussstatistiken.")
+                .sbFont(14)
                 .foregroundStyle(.secondary)
 
             LabeledContent("Version") {
                 Text(appVersion)
                     .foregroundStyle(.secondary)
             }
-            .font(.callout)
+            .sbFont(16)
             .contentShape(Rectangle())
             .onTapGesture { revealDebugPanelIfNeeded() }
 
-            Button("Check for Updates…", action: onCheckForUpdates)
+            LabeledContent("Installierter Build") {
+                Text(BuildIdentity.label).font(.caption.monospaced()).textSelection(.enabled)
+            }
+            Button("Tabellenfenster öffnen …") { TablesWindow.shared.show() }
+            Button("HSV-Spieltags-Simulation öffnen …") { HSVSimulationWindow.shared.show() }
+            Button("Nach Updates suchen …", action: onCheckForUpdates)
         }
     }
 
@@ -326,23 +336,24 @@ struct SettingsView: View {
     }
 
     private var debugSection: some View {
-        section("Debug Information") {
-            debugRow("App version", diagnostics.appVersion)
-            debugRow("Build number", diagnostics.buildNumber)
-            debugRow("macOS version", diagnostics.macOSVersion)
-            debugRow("Launch time", diagnostics.launchDurationText)
-            debugRow("Last refresh", diagnostics.lastRefreshText)
-            debugRow("API latency", diagnostics.latencyText)
-            debugRow("Update URL", diagnostics.updateURL)
-            debugRow("Last update check", diagnostics.lastUpdateCheckText)
-            debugRow("Last update result", diagnostics.lastUpdateResult)
-            debugRow("Notifications", diagnostics.notificationAuth)
-            debugRow("Network", NetworkMonitor.shared.isOnline ? "Online" : "Offline")
-            debugRow("Logo memory hits", "\(logoDiagnostics.memoryHits)")
-            debugRow("Logo disk hits", "\(logoDiagnostics.diskHits)")
-            debugRow("Logo downloads", "\(logoDiagnostics.downloads)")
-            debugRow("Logo failures", "\(logoDiagnostics.failures)")
-            debugRow("Logos cached", "\(logoDiagnostics.cachedCount)")
+        section("Diagnose") {
+            debugRow("App-Version", diagnostics.appVersion)
+            debugRow("Buildnummer", diagnostics.buildNumber)
+            debugRow("Quellstand / Build", BuildIdentity.label)
+            debugRow("macOS-Version", diagnostics.macOSVersion)
+            debugRow("Startdauer", diagnostics.launchDurationText)
+            debugRow("Letzte Aktualisierung", diagnostics.lastRefreshText)
+            debugRow("Abrufdauer", diagnostics.latencyText)
+            debugRow("Update-Adresse", diagnostics.updateURL)
+            debugRow("Letzte Updateprüfung", diagnostics.lastUpdateCheckText)
+            debugRow("Ergebnis der Updateprüfung", diagnostics.lastUpdateResult)
+            debugRow("Mitteilungen", diagnostics.notificationAuth)
+            debugRow("Netzwerk", NetworkMonitor.shared.isOnline ? "Online" : "Offline")
+            debugRow("Wappen aus Arbeitsspeicher", "\(logoDiagnostics.memoryHits)")
+            debugRow("Wappen aus Dateicache", "\(logoDiagnostics.diskHits)")
+            debugRow("Wappen-Downloads", "\(logoDiagnostics.downloads)")
+            debugRow("Wappen-Abruffehler", "\(logoDiagnostics.failures)")
+            debugRow("Wappen im Cache", "\(logoDiagnostics.cachedCount)")
         }
     }
 
@@ -353,7 +364,7 @@ struct SettingsView: View {
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
         }
-        .font(.callout)
+        .sbFont(16)
     }
 
     // MARK: - Helpers
@@ -367,16 +378,10 @@ struct SettingsView: View {
 
     @ViewBuilder
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-            Text(title.uppercased())
-                .font(Theme.eyebrow)
-                .foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-                content()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .statCard()
-        }
+        VStack(alignment: .leading, spacing: 12) {
+            Label(title, systemImage: MatchdayPresentation.sectionSymbol(title)).sbFont(17, weight: .semibold).foregroundStyle(Theme.accent)
+            VStack(alignment: .leading, spacing: 13) { content() }.frame(maxWidth: .infinity, alignment: .leading)
+        }.statCard(padding: 18)
     }
 }
 
@@ -393,7 +398,7 @@ private struct FlowChips: View {
                 HStack(spacing: 6) {
                     LogoView(team: team, size: 18)
                     Text(team.label)
-                        .font(.caption)
+                        .sbFont(14)
                         .lineLimit(1)
                     Button {
                         onRemove(team)

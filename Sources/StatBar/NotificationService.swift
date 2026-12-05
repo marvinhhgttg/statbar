@@ -47,13 +47,14 @@ final class NotificationService: NSObject {
             intentIdentifiers: [],
             options: []
         )
-        center.setNotificationCategories([category])
+        let hsvCategory = UNNotificationCategory(identifier: "STATBAR_HSV_ANALYSIS", actions: [], intentIdentifiers: [], options: [])
+        let fanCategory = UNNotificationCategory(identifier: "STATBAR_HSV_FAN", actions: [], intentIdentifiers: [], options: [])
+        center.setNotificationCategories([category, hsvCategory, fanCategory])
     }
 
-    /// Requests notification permission once, on first launch after onboarding.
-    /// (No onboarding flow exists yet — this fires at first launch for now.)
+    /// macOS remembers the decision; the Settings button can retry an API error.
+    /// A denied decision must still be changed in System Settings.
     func requestPermissionIfNeeded() {
-        guard !defaults.bool(forKey: permissionRequestedKey) else { return }
         defaults.set(true, forKey: permissionRequestedKey)
 
         center.requestAuthorization(options: [.alert, .sound]) { granted, error in
@@ -69,84 +70,28 @@ final class NotificationService: NSObject {
 
     /// Diffs two snapshots and posts a notification for each derived event the
     /// user opted into. `previous` empty (first refresh) establishes a baseline
-    /// and emits nothing.
+    /// and emits no score/final alerts; scheduled kickoff reminders are separate.
     func process(previous: [Match], current: [Match]) {
-        let prefs = UserPreferencesManager.shared
-        let enabled = prefs.enabledLeagues
-        let teams = prefs.followedTeams
-        let previousByID = Dictionary(previous.map { ($0.matchID, $0) }, uniquingKeysWith: { a, _ in a })
-
-        for match in current {
-            // Only leagues the user enabled.
-            guard enabled.contains(match.league) else { continue }
-            // Followed-team filter: if teams set, match must involve one;
-            // if no teams set, all enabled leagues pass.
-            if !teams.isEmpty, !matchInvolvesFollowedTeam(match, teams: teams) { continue }
-
-            // No previous snapshot for this match → baseline, skip.
-            guard let prev = previousByID[match.matchID] else { continue }
-
-            // Match starting: transitioned into live.
-            if prefs.notifyMatchStarting, !prev.isLive, match.isLive {
-                postMatchStarting(match)
-            }
-
-            // Final score: transitioned into final.
-            if prefs.notifyFinalScore, !prev.isFinal, match.isFinal {
-                postFinalScore(match)
-            }
-
-            // Score change while live.
-            if prefs.notifyGoals, match.isLive,
-               prev.homeScore != match.homeScore || prev.awayScore != match.awayScore {
-                postScore(match)
-            }
-
-            // Overtime: a live game just entered OT / extra time.
-            if prefs.notifyGoals, match.isLive,
-               !MatchFocus.isOvertime(prev), MatchFocus.isOvertime(match) {
-                postOvertime(match)
-            }
-
-            // Lead change: the team in front flipped while live. Ignore ties and
-            // pre-game 0-0.
-            if prefs.notifyGoals, match.isLive {
-                let before = prev.homeScore - prev.awayScore
-                let after = match.homeScore - match.awayScore
-                if after != 0, (before > 0) != (after > 0), before != after {
-                    postScoreLeadChange(match)
-                }
-            }
-        }
+        MatchNoticeEngine.shared.process(current: current)
     }
 
     /// Best-effort fuzzy match: the feed uses abbreviations ("ARS") while
     /// followed teams are full names ("Arsenal"). Match if either
     /// string contains the other, or any whole word overlaps.
     private func matchInvolvesFollowedTeam(_ match: Match, teams: [Team]) -> Bool {
-        let sides = [match.homeTeam, match.awayTeam].map { $0.lowercased() }
-        for team in teams where team.sport == match.sport {
-            let name = team.name.lowercased()
-            for side in sides where !side.isEmpty {
-                if name.contains(side) || side.contains(name) { return true }
-                let nameWords = Set(name.split(separator: " "))
-                let sideWords = Set(side.split(separator: " "))
-                if !nameWords.isDisjoint(with: sideWords) { return true }
-            }
-        }
-        return false
+        MatchFocus.involvesFollowedTeam(match, followedTeams: teams)
     }
 
     // MARK: - Notification builders
 
-    private func postMatchStarting(_ match: Match) {
-        let id = NotificationDeduplicator.eventID(matchID: match.matchID, type: "match_starting")
+    private func postKickoffReminder(_ match: Match) {
+        guard let kickoff = match.kickoff else { return }
+        let id = NotificationDeduplicator.eventID(matchID: match.matchID, type: "kickoff_reminder",
+            state: String(Int(kickoff.timeIntervalSince1970)))
         guard dedup.shouldSend(id) else { return }
-        post(
-            title: "\(match.sport.emoji) \(match.sport.displayName) Starting Soon",
-            body: "\(match.homeTeam) vs \(match.awayTeam) is kicking off",
-            timeSensitive: false
-        )
+        post(title: "Anstoß-Erinnerung",
+             body: "\(match.homeTeam) – \(match.awayTeam)\nGeplant: \(kickoff.formatted(date: .abbreviated, time: .shortened)). Tatsächlicher Beginn nicht bestätigt.",
+             timeSensitive: false)
     }
 
     private func postScore(_ match: Match) {
@@ -158,7 +103,7 @@ final class NotificationService: NSObject {
         guard dedup.shouldSend(id) else { return }
         let clock = match.gameClock.isEmpty ? "" : " (\(match.gameClock))"
         post(
-            title: "\(match.sport.emoji) GOAL!",
+            title: "Spielstand aktualisiert",
             body: "\(match.homeTeam) \(match.homeScore)-\(match.awayScore) \(match.awayTeam)\(clock)",
             timeSensitive: false
         )
@@ -203,6 +148,7 @@ final class NotificationService: NSObject {
     // MARK: - Posting
 
     private func post(title: String, body: String, timeSensitive: Bool) {
+        guard !HSVFanCenter.shared.spoiler else { return }
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
@@ -236,6 +182,17 @@ extension NotificationService: UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
+        let info = notification.request.content.userInfo
+        if UserDefaults.standard.bool(forKey: "StatBar.HSVFan.Spoiler.v1"),
+           !["reminder", "planned"].contains(info["noticeKind"] as? String ?? "") {
+            completionHandler([]); return
+        }
+        if info["noticeKind"] as? String == "reminder" {
+            let now = Date().timeIntervalSince1970
+            let kickoff = info["noticeKickoff"] as? Double ?? .greatestFiniteMagnitude
+            let fireAt = info["noticeFireAt"] as? Double ?? now
+            if now >= kickoff || now - fireAt > 120 { completionHandler([]); return }
+        }
         completionHandler([.banner, .sound])
     }
 
@@ -245,8 +202,16 @@ extension NotificationService: UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        if response.actionIdentifier == UNNotificationDismissActionIdentifier { completionHandler(); return }
+        let category = response.notification.request.content.categoryIdentifier
+        let info = response.notification.request.content.userInfo
+        let matchID = info["noticeMatchID"] as? String ?? info["matchID"] as? String ?? info["eventID"] as? String
+        let league = info["noticeLeague"] as? String ?? info["leagueID"] as? String ?? info["league"] as? String
         Task { @MainActor in
-            self.onOpenStatBar?()
+            if category == "STATBAR_HSV_FAN" { HSVFanWindow.shared.show() }
+            else if category == "STATBAR_HSV_ANALYSIS" { HSVAnalysisWindow.shared.show() }
+            else if let matchID, let league { MatchBoard.shared.openEvent(id: matchID, leagueID: league) }
+            else { self.onOpenStatBar?() }
         }
         completionHandler()
     }

@@ -1,0 +1,32 @@
+{
+  "Sources/StatBar/HSVAnalysisViews.swift": {
+    "created": false,
+    "before": "8f215bdebb3b2c1b41d21c805a4104da88cab9c4b9b4406ffac6376ec329afe3",
+    "after": "c6b654efabc8b6682355c41747289d76593cc5cb113baedf614d2b430a8120fb"
+  },
+  "Sources/StatBar/SBHSVCheckLogic.swift": {
+    "created": true,
+    "before": null,
+    "after": "d338a26ea72b72453bbe99ed1073892f0d2075d630ad75bd3a8bd253106a7a6e"
+  },
+  "Sources/StatBar/SBHSVCheckScreen.swift": {
+    "created": true,
+    "before": null,
+    "after": "cc512ce376ce7abe99dfe88997bd4453cd9b977a42c541655625bb6b60f902d4"
+  },
+  "Sources/StatBar/SBHSVCheckReport.swift": {
+    "created": true,
+    "before": null,
+    "after": "5a7588b3808037cd7f1bc88e131831efe444bbf16b44be672bcc5f914870f878"
+  },
+  "Sources/StatBar/SBHSVCheckSupplement.swift": {
+    "created": true,
+    "before": null,
+    "after": "8f07c7b5d116d53dc0f193474f147a1a3c1fe09795a33ba1e076ad54f4f100df"
+  },
+  "Tests/StatBarTests/SBHSVCheckTests.swift": {
+    "created": true,
+    "before": null,
+    "after": "c74cfc0975cd7f2a44d5c016f11c83827ffc199ac482a085c312add2e52e85c7"
+  }
+}

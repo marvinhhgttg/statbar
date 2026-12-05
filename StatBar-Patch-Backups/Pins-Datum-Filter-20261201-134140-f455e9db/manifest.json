@@ -1,0 +1,22 @@
+{
+  "Sources/StatBar/MatchBoardViews.swift": {
+    "created": false,
+    "before": "98c5a0f3afb8baab89431facd8b1e34f834f497798ab221210750b33bbc34bd2",
+    "after": "e1e7b8ed974817c4a453125ff8d4e79f5625426ae9e4bfbefc9e766678dbdf38"
+  },
+  "Sources/StatBar/SBPinChronology.swift": {
+    "created": true,
+    "before": null,
+    "after": "a822386532d5df3b564fc83b43526ceecdb8b0b7c2731715b789b078584d3e45"
+  },
+  "Sources/StatBar/SBPinChronologyControls.swift": {
+    "created": true,
+    "before": null,
+    "after": "9863143048eccc7aa7baa2eeb8b2a5a930ac858a5d9c8502b55c36480ced56d5"
+  },
+  "Tests/StatBarTests/SBPinChronologyTests.swift": {
+    "created": true,
+    "before": null,
+    "after": "fac2c54f6471fe08a1d5c8219f27bb9f8705e5aac974e51ca79045e0e420ae56"
+  }
+}

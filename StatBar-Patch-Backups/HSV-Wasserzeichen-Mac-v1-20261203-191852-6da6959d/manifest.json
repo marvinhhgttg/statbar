@@ -1,0 +1,22 @@
+{
+  "Sources/StatBar/SBUnifiedRoot.swift": {
+    "created": false,
+    "before": "5269a77132a8f8e552948f8dbbb0988ba2ebfd539ca9955a34071b488ee8d12d",
+    "after": "2783d2353e09d3bb691bd20c58cc1cb5e5c80d624ea99ade51c9de3d589e9c94"
+  },
+  "Sources/StatBar/SBHSVWatermarkPolicy.swift": {
+    "created": true,
+    "before": null,
+    "after": "9dc61a8764101aa03ccffe41c5ea87d8ec9af58b03f771cf68e622c0389bbb0b"
+  },
+  "Sources/StatBar/SBHSVWatermarkMac.swift": {
+    "created": true,
+    "before": null,
+    "after": "ab1ec589d3ace3c9604d7a68ae4d51887cafd5019f9248e42716d0d08eed00e0"
+  },
+  "Tests/StatBarTests/SBHSVWatermarkTests.swift": {
+    "created": true,
+    "before": null,
+    "after": "e257a979342b4c474bdfe84ae0780cf4c3784da5a2b52b5cce0aa34dc4ecf66a"
+  }
+}

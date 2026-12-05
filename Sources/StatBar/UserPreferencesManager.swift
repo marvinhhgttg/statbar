@@ -48,7 +48,7 @@ final class UserPreferencesManager {
     /// marquee competitions; onboarding lets the user add the rest. Any legacy
     /// non-soccer enable set no longer intersects the catalog and falls back to
     /// this default.
-    static let defaultLeagues: Set<String> = ["eng.1", "esp.1", "uefa.champions"]
+    static let defaultLeagues: Set<String> = ["ger.1", "ger.2", "ger.1.w", "ger.dfb", "ger.dfb.w"]
 
     var enabledLeagues: Set<String> {
         get {

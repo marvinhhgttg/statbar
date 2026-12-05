@@ -28,10 +28,20 @@ final class DataRefreshManager {
     private var currentMatches: [Match] = []
     private var failureStreak = 0
 
+    private var noticePreferenceObserver: NSObjectProtocol?
+
     var onUpdate: (([Match]) -> Void)?
 
     init(apiService: APIService = .shared) {
         self.apiService = apiService
+        noticePreferenceObserver = NotificationCenter.default.addObserver(
+            forName: Notification.Name("StatBar.MatchNotice.PrefsChanged.v2"), object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.timer != nil else { return }
+                self.scheduleNextRefresh()
+            }
+        }
     }
 
     func start() {
@@ -85,24 +95,12 @@ final class DataRefreshManager {
 
     private func scheduleNextRefresh() {
         timer?.invalidate()
-
-        // Only enabled leagues drive cadence — a clutch game the user can't see
-        // shouldn't spin the network. Mirrors the menu-bar/popup visibility scope.
         let enabled = UserPreferencesManager.shared.enabledLeagues
         let visible = currentMatches.filter { enabled.contains($0.league) }
-
         let speed = UserPreferencesManager.shared.refreshSpeed
-        let base: TimeInterval
-        if visible.contains(where: { MatchFocus.isClutch($0) }) {
-            // Buzzer-beater territory: poll on the tight clutch cadence.
-            base = speed.clutchInterval
-        } else if visible.contains(where: { $0.status == "live" }) {
-            base = refreshIntervalLive
-        } else {
-            base = refreshIntervalIdle
-        }
-
-        // Geometric backoff on sustained failure, capped.
+        let options = MatchNoticeOptions.load()
+        let base = MatchNoticeLogic.pollInterval(matches: visible, idle: speed.idleInterval,
+            active: speed.liveInterval, enabled: options.activePolling, now: Date())
         let interval: TimeInterval
         if failureStreak > 0 {
             interval = min(base * pow(2, Double(failureStreak)), maxBackoff)

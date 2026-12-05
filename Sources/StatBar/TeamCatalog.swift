@@ -60,103 +60,43 @@ struct Team: Codable, Hashable, Identifiable {
 /// Live team rosters come from the APIs at runtime; this catalog backs the
 /// Settings search field so users can follow teams before any match is loaded.
 enum TeamCatalog {
-    static let all: [Team] = {
-        var teams: [Team] = []
-        for (sport, entries) in catalog {
-            teams.append(contentsOf: entries.map {
-                Team(sport: sport, name: $0.name, abbreviation: $0.abbreviation, logoURLOverride: $0.logoURL)
-            })
-        }
-        return teams.sorted { $0.name < $1.name }
-    }()
-
+    static var all: [Team] {
+        let data = UserDefaults.standard.data(forKey: OpenLigaIdentity.teamCacheKey)
+        let live = data.flatMap { try? JSONDecoder().decode([Team].self, from: $0) } ?? []
+        let initial = seed.map { Team(sport: .soccer, name: $0.0, abbreviation: $0.1) }
+        var byName = Dictionary(initial.map { ($0.name, $0) }, uniquingKeysWith: { _, b in b })
+        for team in live { byName[team.name] = team }
+        return byName.values.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
     static func search(_ query: String) -> [Team] {
-        let trimmed = query.trimmingCharacters(in: .whitespaces)
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return all }
+        let canonical = OpenLigaIdentity.canonical(trimmed)
         return all.filter {
             $0.name.localizedCaseInsensitiveContains(trimmed)
-                || $0.abbreviation.localizedCaseInsensitiveContains(trimmed)
-                || ($0.name == "Hamburg SV" && "Hamburger SV".localizedCaseInsensitiveContains(trimmed))
+            || $0.abbreviation.localizedCaseInsensitiveContains(trimmed)
+            || OpenLigaIdentity.canonical($0.name).contains(canonical)
         }
     }
-
-    /// One catalog entry before it becomes a `Team`. `abbreviation` is the ESPN
-    /// team code where the CDN has coverage; `logoURL` overrides the derived URL
-    /// for sources keyed by something other than the abbreviation.
-    private struct Entry {
-        let name: String
-        let abbreviation: String?
-        let logoURL: String?
-        init(_ name: String, _ abbreviation: String? = nil, logoURL: String? = nil) {
-            self.name = name
-            self.abbreviation = abbreviation
-            self.logoURL = logoURL
-        }
-
-        static func soccer(_ name: String, _ abbreviation: String, espnID: Int) -> Entry {
-            Entry(name, abbreviation,
-                  logoURL: "https://a.espncdn.com/i/teamlogos/soccer/500/\(espnID).png")
-        }
-    }
-
-    private static let catalog: [Sport: [Entry]] = [
-        .soccer: [
-            // ESPN keys soccer logos by numeric team ID, not abbreviation, so
-            // these carry an explicit override URL.
-            Entry.soccer("Arsenal", "ARS", espnID: 359),
-            Entry.soccer("Manchester City", "MNC", espnID: 382),
-            Entry.soccer("Manchester United", "MAN", espnID: 360),
-            Entry.soccer("Liverpool", "LIV", espnID: 364),
-            Entry.soccer("Tottenham Hotspur", "TOT", espnID: 367),
-            Entry.soccer("Chelsea", "CHE", espnID: 363),
-            Entry.soccer("Real Madrid", "RMA", espnID: 86),
-            Entry.soccer("Barcelona", "BAR", espnID: 83),
-            Entry.soccer("Atletico Madrid", "ATM", espnID: 1068),
-            // Bundesliga: names, abbreviations and IDs from ESPN ger.1,
-            // supplied on 2026-11-29. Membership is a snapshot, not auto-updated.
-            Entry.soccer("1. FC Union Berlin", "FCU", espnID: 598),
-            Entry.soccer("Bayer Leverkusen", "B04", espnID: 131),
-            Entry.soccer("Bayern Munich", "MUN", espnID: 132),
-            Entry.soccer("Borussia Dortmund", "DOR", espnID: 124),
-            Entry.soccer("Borussia Mönchengladbach", "BMG", espnID: 268),
-            Entry.soccer("Eintracht Frankfurt", "SGE", espnID: 125),
-            Entry.soccer("FC Augsburg", "FCA", espnID: 3841),
-            Entry.soccer("FC Cologne", "KOE", espnID: 122),
-            Entry.soccer("Hamburg SV", "HSV", espnID: 127),
-            Entry.soccer("Mainz", "M05", espnID: 2950),
-            Entry.soccer("RB Leipzig", "RBL", espnID: 11420),
-            Entry.soccer("SC Freiburg", "SCF", espnID: 126),
-            Entry.soccer("SC Paderborn 07", "SCP", espnID: 3307),
-            Entry.soccer("SV Elversberg", "ELV", espnID: 10388),
-            Entry.soccer("Schalke 04", "S04", espnID: 133),
-            Entry.soccer("TSG Hoffenheim", "TSG", espnID: 7911),
-            Entry.soccer("VfB Stuttgart", "VFB", espnID: 134),
-            Entry.soccer("Werder Bremen", "SVW", espnID: 137),
-            // 2. Bundesliga: ESPN ger.2 snapshot supplied on 2026-11-29.
-            Entry.soccer("1. FC Heidenheim 1846", "HDH", espnID: 6418),
-            Entry.soccer("1. FC Magdeburg", "FCM", espnID: 10382),
-            Entry.soccer("1. FC Nürnberg", "FCN", espnID: 269),
-            Entry.soccer("Arminia Bielefeld", "DSC", espnID: 2506),
-            Entry.soccer("Dynamo Dresden", "SGD", espnID: 7017),
-            Entry.soccer("Energie Cottbus", "COT", espnID: 123),
-            Entry.soccer("Hannover 96", "H96", espnID: 2428),
-            Entry.soccer("Hertha Berlin", "BSC", espnID: 129),
-            Entry.soccer("Holstein Kiel", "KSV", espnID: 7884),
-            Entry.soccer("Kaiserslautern", "FCK", espnID: 130),
-            Entry.soccer("Karlsruher SC", "KSC", espnID: 4471),
-            Entry.soccer("SV Darmstadt 98", "SVD", espnID: 3812),
-            Entry.soccer("SpVgg Greuther Fürth", "SGF", espnID: 3070),
-            Entry.soccer("St. Pauli", "STP", espnID: 270),
-            Entry.soccer("TSV Eintracht Braunschweig", "EBS", espnID: 3067),
-            Entry.soccer("VfL Bochum", "BOC", espnID: 121),
-            Entry.soccer("VfL Osnabruck", "OSN", espnID: 7013),
-            Entry.soccer("VfL Wolfsburg", "WOB", espnID: 138),
-            Entry.soccer("Juventus", "JUV", espnID: 111),
-            Entry.soccer("Inter Milan", "INT", espnID: 110),
-            Entry.soccer("AC Milan", "MIL", espnID: 103),
-            Entry.soccer("Paris Saint-Germain", "PSG", espnID: 160),
-            Entry.soccer("Inter Miami", "MIA", espnID: 20232),
-            Entry.soccer("LA Galaxy", "LAG", espnID: 187),
-        ],
+    private static let seed: [(String, String)] = [
+        ("Hamburger SV", "HSV"), ("FC Bayern München", "Bayern"),
+        ("Hamburger SV (Frauen)", "HSV-F"),
+        ("Borussia Dortmund", "Dortmund"), ("1. FC Union Berlin", "Union"),
+        ("Bayer 04 Leverkusen", "Leverkusen"), ("Borussia Mönchengladbach", "Gladbach"),
+        ("Eintracht Frankfurt", "Frankfurt"), ("FC Augsburg", "Augsburg"),
+        ("1. FC Köln", "Köln"), ("1. FSV Mainz 05", "Mainz"),
+        ("RB Leipzig", "Leipzig"), ("SC Freiburg", "Freiburg"),
+        ("SC Paderborn 07", "Paderborn"), ("SV 07 Elversberg", "Elversberg"),
+        ("FC Schalke 04", "S04"), ("TSG Hoffenheim", "Hoffenheim"),
+        ("VfB Stuttgart", "Stuttgart"), ("SV Werder Bremen", "Bremen"),
+        ("1. FC Heidenheim 1846", "Heidenheim"), ("1. FC Magdeburg", "Magdeburg"),
+        ("1. FC Nürnberg", "Nürnberg"), ("Arminia Bielefeld", "Bielefeld"),
+        ("Dynamo Dresden", "Dresden"), ("Energie Cottbus", "Cottbus"),
+        ("Hannover 96", "Hannover"), ("Hertha BSC", "Hertha"),
+        ("Holstein Kiel", "Kiel"), ("1. FC Kaiserslautern", "Kaiserslautern"),
+        ("Karlsruher SC", "Karlsruhe"), ("SV Darmstadt 98", "Darmstadt"),
+        ("SpVgg Greuther Fürth", "Fürth"), ("FC St. Pauli", "St. Pauli"),
+        ("Eintracht Braunschweig", "Braunschweig"), ("VfL Bochum", "Bochum"),
+        ("VfL Osnabrück", "Osnabrück"), ("VfL Wolfsburg", "Wolfsburg"),
     ]
 }

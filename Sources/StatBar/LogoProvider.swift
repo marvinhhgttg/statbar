@@ -66,15 +66,9 @@ struct LogoDescriptor: Hashable, Sendable {
     /// Remote source for this logo, or nil when it can't be resolved (e.g. a
     /// team logo with no sport context).
     var remoteURL: URL? {
-        switch kind {
-        case .team:
-            if let overrideURL, let url = URL(string: overrideURL) { return url }
-            guard sport != nil, !id.isEmpty else { return nil }
-            return URL(string: "https://a.espncdn.com/i/teamlogos/\(LeagueDefinition.espnSportSlug)/500/\(id.lowercased()).png")
-        case .league:
-            guard !id.isEmpty else { return nil }
-            return URL(string: "https://a.espncdn.com/i/teamlogos/leagues/500/\(id.lowercased()).png")
-        }
+        guard kind == .team, let overrideURL,
+              let safe = OpenLigaIdentity.safeLogo(overrideURL) else { return nil }
+        return URL(string: safe)
     }
 }
 

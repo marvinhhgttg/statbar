@@ -45,20 +45,34 @@ struct TeamGame: Identifiable, Equatable, Sendable {
 
 struct TeamPageScene: View {
     @ObservedObject var controller: PopupController
+    @ObservedObject private var liveTables = LiveLeagueTables.shared
     let context: TeamPageContext
 
     private var page: TeamPage? { controller.teamPageData }
+    private var standings: [StandingsRow] {
+        liveTables.rows(leagueID: context.leagueID, fallback: page?.standings ?? [], highlighted: [context.teamName])
+    }
     private let contentHeight: CGFloat = 320
+    @State private var showSchedule = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-            backBar
-            header
-            Divider()
+            VStack(alignment: .leading, spacing: Theme.Spacing.md) {
+                backBar
+                header
+                Divider()
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .background(PopupHeightReporter(extra: 2 * Theme.Spacing.lg + Theme.Spacing.md + PopupVerticalSizing.gripHeight))
             content
-                .frame(height: contentHeight)
+                .frame(maxHeight: .infinity, alignment: .top)
         }
+        .frame(maxHeight: .infinity, alignment: .top)
         .padding(Theme.Spacing.lg)
+        .transformPreference(PopupMeasuredHeightKey.self) { [loading = controller.teamPageLoading && page == nil] height in
+            if loading { height = 0 }
+        }
+        .task(id: context.leagueID) { await liveTables.refresh(leagueID: context.leagueID) }
     }
 
     // MARK: - Back bar
@@ -66,14 +80,14 @@ struct TeamPageScene: View {
     private var backBar: some View {
         Button { controller.closeTeamPage() } label: {
             HStack(spacing: 3) {
-                Image(systemName: "chevron.left").font(.caption.weight(.bold))
-                Text("Back").font(.subheadline.weight(.semibold))
+                Image(systemName: "chevron.left").sbFont(14, weight: .bold)
+                Text("Zurück").sbFont(16, weight: .semibold)
             }
             .foregroundStyle(Color.accentColor)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Back to the match")
+        .help("Zurück zum Spiel")
     }
 
     // MARK: - Header
@@ -84,25 +98,26 @@ struct TeamPageScene: View {
                      label: context.teamName, size: 26, overrideURL: context.logoURL)
             VStack(alignment: .leading, spacing: 1) {
                 Text(context.teamName)
-                    .font(.system(size: 16, weight: .bold))
+                    .sbFont(18, weight: .bold)
                     .lineLimit(1)
                 if let line = recordLine {
-                    Text(line).font(.caption2).foregroundStyle(.secondary).monospacedDigit()
+                    Text(line).sbFont(14).foregroundStyle(.secondary).monospacedDigit()
                 }
             }
             Spacer(minLength: 4)
         }
+        .statCard(padding: 12, selected: true)
     }
 
     /// Compact season line pulled from the team's own standings row, when present:
     /// "#4 · P30 · 18-7-5 · 61 pts".
     private var recordLine: String? {
-        guard let row = page?.standings.first(where: \.isMatchTeam) else { return nil }
+        guard let row = standings.first(where: \.isMatchTeam) else { return nil }
         var parts: [String] = []
         if !row.rank.isEmpty { parts.append("#\(row.rank)") }
-        if !row.played.isEmpty { parts.append("P\(row.played)") }
+        if !row.played.isEmpty { parts.append("\(row.played) Sp.") }
         if !row.record.isEmpty { parts.append(row.record) }
-        if !row.points.isEmpty { parts.append("\(row.points) pts") }
+        if !row.points.isEmpty { parts.append("\(row.points) Pkt.") }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -111,49 +126,41 @@ struct TeamPageScene: View {
     @ViewBuilder
     private var content: some View {
         if controller.teamPageLoading && page == nil {
-            centered {
-                ProgressView().controlSize(.small)
-                Text("Loading team…").font(.caption).foregroundStyle(.secondary)
-            }
-        } else if let page, !page.isEmpty {
-            ScrollView(.vertical, showsIndicators: true) {
-                VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-                    if !page.fixtures.isEmpty {
-                        sectionHeader("UPCOMING")
-                        ForEach(page.fixtures.prefix(6)) { fixtureRow($0) }
-                    }
-                    if !page.results.isEmpty {
-                        sectionHeader("RECENT")
-                        ForEach(page.results.prefix(6)) { resultRow($0) }
-                    }
-                    if !page.standings.isEmpty {
-                        sectionHeader("STANDINGS")
-                        standingsHeaderRow
-                        ForEach(page.standings) { standingsRow($0) }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            centered { ProgressView("Vereinsdaten werden geladen …") }
         } else {
-            centered {
-                Image(systemName: "person.2").font(.title2).foregroundStyle(.tertiary)
-                Text("No team data").font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 8) {
+                DisclosureGroup("Spielplan und letzte Ergebnisse", isExpanded: $showSchedule) {
+                    RememberedScroll(key: controller.popupSceneKey + "|schedule", reportHeight: false) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            if let page {
+                                Text("Nächste Termine").sbFont(14, weight: .semibold)
+                                ForEach(page.fixtures.prefix(6)) { fixtureRow($0) }
+                                Text("Letzte Ergebnisse").sbFont(14, weight: .semibold)
+                                ForEach(page.results.prefix(6)) { resultRow($0) }
+                            }
+                        }.frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                    }.frame(height: 150)
+                }.sbFont(14).fixedSize(horizontal: false, vertical: true)
+                    .background(PopupHeightReporter(extra: 8))
+                MatchdayTablePane(leagueID: context.leagueID, fallback: page?.standings ?? [],
+                    highlighted: [context.teamName], scrollKey: controller.popupSceneKey + "|table",
+                    openWindow: { controller.dismiss(); TablesWindow.shared.show(leagueID: context.leagueID) })
             }
         }
     }
 
     private func sectionHeader(_ text: String) -> some View {
-        Text(text).font(.caption2.weight(.bold)).foregroundStyle(.tertiary).padding(.top, 2)
+        Text(text).sbFont(14, weight: .bold).foregroundStyle(.tertiary).padding(.top, 2)
     }
 
     // MARK: - Rows
 
     private func fixtureRow(_ g: TeamGame) -> some View {
         HStack(spacing: Theme.Spacing.sm) {
-            Text(g.homeAway).font(.caption2).foregroundStyle(.tertiary).frame(width: 18, alignment: .leading)
-            Text(g.opponent).font(.caption.weight(.semibold)).lineLimit(1)
+            Text(g.homeAway).sbFont(14).foregroundStyle(.tertiary).frame(width: 18, alignment: .leading)
+            Text(g.opponent).sbFont(14, weight: .semibold).lineLimit(1)
             Spacer(minLength: 4)
-            Text(g.date).font(.caption2).foregroundStyle(.secondary).monospacedDigit()
+            Text(g.date).sbFont(14).foregroundStyle(.secondary).monospacedDigit()
         }
         .padding(.vertical, 1)
     }
@@ -161,14 +168,14 @@ struct TeamPageScene: View {
     private func resultRow(_ g: TeamGame) -> some View {
         HStack(spacing: Theme.Spacing.sm) {
             Text(outcomeLetter(g.outcome))
-                .font(.system(size: 10, weight: .heavy)).foregroundStyle(.white)
+                .sbFont(14, weight: .heavy).foregroundStyle(.white)
                 .frame(width: 16, height: 16)
                 .background(outcomeColor(g.outcome), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-            Text(g.homeAway).font(.caption2).foregroundStyle(.tertiary).frame(width: 18, alignment: .leading)
-            Text(g.opponent).font(.caption.weight(.semibold)).lineLimit(1)
+            Text(g.homeAway).sbFont(14).foregroundStyle(.tertiary).frame(width: 18, alignment: .leading)
+            Text(g.opponent).sbFont(14, weight: .semibold).lineLimit(1)
             Spacer(minLength: 4)
-            Text(g.line).font(.caption.weight(.bold)).monospacedDigit()
-            Text(g.date).font(.caption2).foregroundStyle(.tertiary).monospacedDigit()
+            Text(g.line).sbFont(14, weight: .bold).monospacedDigit()
+            Text(g.date).sbFont(14).foregroundStyle(.tertiary).monospacedDigit()
                 .frame(width: 58, alignment: .trailing)
         }
         .padding(.vertical, 1)
@@ -178,23 +185,25 @@ struct TeamPageScene: View {
         HStack(spacing: 0) {
             Text("#").frame(width: 20, alignment: .leading)
             Text("Team").frame(maxWidth: .infinity, alignment: .leading)
-            Text("P").frame(width: 26, alignment: .trailing)
-            Text("GD").frame(width: 34, alignment: .trailing)
-            Text("Pts").frame(width: 30, alignment: .trailing)
+            Text("Live").frame(width: 52, alignment: .center)
+            Text("Sp.").frame(width: 26, alignment: .trailing)
+            Text("TD").frame(width: 34, alignment: .trailing)
+            Text("Pkt.").frame(width: 30, alignment: .trailing)
         }
-        .font(.system(size: 9, weight: .bold)).foregroundStyle(.tertiary)
+        .sbFont(14, weight: .bold).foregroundStyle(.tertiary)
     }
 
     private func standingsRow(_ row: StandingsRow) -> some View {
         HStack(spacing: 0) {
             Text(row.rank).frame(width: 20, alignment: .leading).foregroundStyle(.secondary)
-            Text(row.team).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+            ProvisionalTableTeam(name: row.team, active: row.isProvisionalLive, liveScore: row.liveScore)
                 .fontWeight(row.isMatchTeam ? .bold : .regular)
+            ProvisionalLiveScoreBadge(score: row.liveScore, active: row.isProvisionalLive, teamName: row.team)
             Text(row.played).frame(width: 26, alignment: .trailing)
             Text(row.goalDiff).frame(width: 34, alignment: .trailing)
             Text(row.points).fontWeight(.semibold).frame(width: 30, alignment: .trailing)
         }
-        .font(.system(size: 10)).monospacedDigit()
+        .sbFont(14).monospacedDigit()
         .padding(.vertical, 2).padding(.horizontal, 4)
         .background(
             row.isMatchTeam ? Color.accentColor.opacity(0.12) : .clear,
@@ -203,12 +212,7 @@ struct TeamPageScene: View {
     }
 
     private func outcomeLetter(_ o: FormResult.Outcome) -> String {
-        switch o {
-        case .win: return "W"
-        case .draw: return "D"
-        case .loss: return "L"
-        case .unknown: return "–"
-        }
+        switch o { case .win: return "S"; case .draw: return "U"; case .loss: return "N"; case .unknown: return "–" }
     }
 
     private func outcomeColor(_ o: FormResult.Outcome) -> Color {
@@ -222,6 +226,8 @@ struct TeamPageScene: View {
 
     private func centered<C: View>(@ViewBuilder _ content: () -> C) -> some View {
         VStack(spacing: Theme.Spacing.sm) { content() }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity)
+            .frame(height: 120)
+            .background(PopupHeightReporter())
     }
 }

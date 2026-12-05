@@ -1,0 +1,14 @@
+{
+  "Sources/StatBar/AppDelegate.swift": {
+    "before": "f62b76dcda9ca06011955b0ffab33ec88fddd9b7c304d77fadd59ad5c7bf0e7a",
+    "after": "1e9aa51988ce01c0e50284789e7ff4109ca43bcc346891aae71c9d82ccbfe172"
+  },
+  "Sources/StatBar/NotchScoreController.swift": {
+    "before": "30a24e2f7de1e9c395025ad2e987001928690fbf186f346d22a8fc69839c31ee",
+    "after": "4b9a855c0ef3f6d2b98068476956d219440200740bafd37b44b117de85be579a"
+  },
+  "Sources/StatBar/HSVFanViews.swift": {
+    "before": "bf94570a3dea9b3ca4aa9d7bc2a53fbc7f9800ba0841df32b7ec8a135bef7c74",
+    "after": "0a460ba79222e71ee4f4f49772b64d10fb5614850f61913ad4d03b3d1ea3ff33"
+  }
+}

@@ -19,6 +19,7 @@ final class SettingsWindowController {
     var onCheckForUpdates: () -> Void = {}
 
     func show() {
+        AppDelegate.dismissTransientInterface()
         if let window {
             NSApp.activate(ignoringOtherApps: true)
             window.makeKeyAndOrderFront(nil)
@@ -29,11 +30,12 @@ final class SettingsWindowController {
         let hosting = NSHostingController(rootView: root)
 
         let window = NSWindow(contentViewController: hosting)
-        window.title = "StatBar Settings"
-        window.styleMask = [.titled, .closable, .miniaturizable]
+        window.title = "StatBar · Einstellungen"
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.isReleasedWhenClosed = false
+        window.setContentSize(NSSize(width: 640, height: 760))
+        window.minSize = NSSize(width: 520, height: 540)
         window.center()
-        window.setContentSize(NSSize(width: 480, height: 580))
 
         self.window = window
 

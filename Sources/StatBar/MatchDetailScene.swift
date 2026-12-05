@@ -13,23 +13,31 @@ import AppKit
 /// has landed or not, and lets a long tab scroll without resizing the panel.
 struct MatchDetailScene: View {
     @ObservedObject var controller: PopupController
+    @ObservedObject private var liveTables = LiveLeagueTables.shared
     let match: Match
-    @State private var selectedTab: DetailTab = .timeline
+    var inUnifiedWindow = false
+    @State private var selectedTab: DetailTab = .table
+    @State private var userSelectedDetailTab = false
+    @State private var showFormDetails = false
+    @State private var currentForm = false
+    @State private var currentFormData: MatchDetail?
+    @State private var formLoading = false
+    @ObservedObject private var board = MatchBoard.shared
 
     /// Prefer the controller's live snapshot (refreshed on each poll) so the
     /// score header updates while the scene is open.
     private var live: Match { controller.detailMatch ?? match }
-    private var detail: MatchDetail? { controller.detailData }
+    private var detail: MatchDetail? { currentForm ? (currentFormData?.matchID == live.matchID ? currentFormData : nil) : controller.detailData }
 
     private let contentHeight: CGFloat = 300
 
     enum DetailTab: String, CaseIterable {
-        case timeline = "Timeline"
-        case stats = "Stats"
-        case lineups = "Lineups"
-        case shots = "Shots"
-        case table = "Table"
-        case odds = "Odds"
+        case timeline = "Tore"
+        case stats = "Statistik"
+        case lineups = "Aufstellungen"
+        case shots = "Schüsse"
+        case table = "Tabelle / Form"
+        case odds = "Quoten"
         case info = "Info"
     }
 
@@ -42,7 +50,7 @@ struct MatchDetailScene: View {
         if !d.teamStats.isEmpty { tabs.append(.stats) }
         if d.homeLineup != nil || d.awayLineup != nil { tabs.append(.lineups) }
         if !d.shots.isEmpty { tabs.append(.shots) }
-        if !d.standings.isEmpty || !d.form.isEmpty || !d.headToHead.isEmpty { tabs.append(.table) }
+        if !liveTables.rows(leagueID: live.league, fallback: d.standings).isEmpty || !d.form.isEmpty || !d.headToHead.isEmpty { tabs.append(.table) }
         if d.odds != nil { tabs.append(.odds) }
         if !d.info.isEmpty { tabs.append(.info) }
         return tabs
@@ -50,15 +58,67 @@ struct MatchDetailScene: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.md) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.md) {
             backBar
             scoreHeader
+            HStack {
+                Button(board.isPinned(live) ? "Angeheftet" : "Anheften") { board.toggle(live) }
+                Button("In Notch") { SBUnifiedNotchActions.show(live) }
+                    .disabled(!UserPreferencesManager.shared.enabledLeagues.contains(live.league))
+                Spacer()
+                Button("Kalender …") { MatchCalendarExport.save(matches: [live]) }
+                    .disabled(live.isFinal || (live.kickoff ?? .distantPast) <= Date())
+            }
+            .sbFont(14)
+            SourceFreshnessView(match: live)
+            SBPlannedClockBadge(match: live)
+            Picker("Form", selection: $currentForm) {
+                Text("Vor dieser Partie").tag(false)
+                Text("Aktuelle Vereinsform").tag(true)
+            }
+            .pickerStyle(.segmented)
             Divider()
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .background(PopupHeightReporter(extra: 2 * Theme.Spacing.lg + Theme.Spacing.md + PopupVerticalSizing.gripHeight))
             tabbedContent
-                .frame(height: contentHeight)
+                .frame(maxHeight: .infinity, alignment: .top)
         }
+        .frame(maxHeight: .infinity, alignment: .top)
         .padding(Theme.Spacing.lg)
+        .transformPreference(PopupMeasuredHeightKey.self) { [loading = controller.detailLoading || formLoading] height in
+            if loading { height = 0 }
+        }
+        .task(id: live.league) { await liveTables.refresh(leagueID: live.league) }
+        .task(id: "\(live.matchID)|\(currentForm)|\(live.detail)") {
+            guard currentForm else { return }
+            formLoading = true
+            let fetched = await OpenLigaDBProvider.shared.fetchMatchDetail(for: live, currentForm: true)
+            guard !Task.isCancelled else { return }
+            currentFormData = fetched
+            formLoading = false
+        }
+        .onChange(of: controller.detailData) { _ in
+            if currentForm {
+                Task {
+                    let id = live.matchID
+                    let fetched = await OpenLigaDBProvider.shared.fetchMatchDetail(for: live, currentForm: true)
+                    if live.matchID == id { currentFormData = fetched }
+                }
+            }
+        }
         .onChange(of: availableTabs) { tabs in
-            if !tabs.contains(selectedTab), let first = tabs.first { selectedTab = first }
+            if let raw = MatchDetailTabPolicy.preferred(available: tabs.map(\.rawValue),
+                current: selectedTab.rawValue, table: DetailTab.table.rawValue,
+                userSelected: userSelectedDetailTab), let tab = DetailTab(rawValue: raw) {
+                selectedTab = tab
+            }
+        }
+        .onChange(of: live.matchID) { _ in
+            userSelectedDetailTab = false
+            let raw = MatchDetailTabPolicy.preferred(available: availableTabs.map(\.rawValue),
+                current: DetailTab.table.rawValue, table: DetailTab.table.rawValue, userSelected: false)
+            selectedTab = raw.flatMap { DetailTab(rawValue: $0) } ?? .table
         }
     }
 
@@ -66,19 +126,20 @@ struct MatchDetailScene: View {
 
     private var backBar: some View {
         Button {
-            controller.closeDetail()
+            if (controller.isNotchPresentation && !inUnifiedWindow) { controller.dismiss() }
+            else { controller.closeDetail() }
         } label: {
             HStack(spacing: 3) {
-                Image(systemName: "chevron.left")
-                    .font(.caption.weight(.bold))
-                Text("All games")
-                    .font(.subheadline.weight(.semibold))
+                Image(systemName: (controller.isNotchPresentation && !inUnifiedWindow) ? "chevron.up" : "chevron.left")
+                    .sbFont(14, weight: .bold)
+                Text((controller.isNotchPresentation && !inUnifiedWindow) ? "Schließen" : ("Zurück zu " + SBUnifiedNavigation.shared.section.title))
+                    .sbFont(15, weight: .semibold)
             }
             .foregroundStyle(Color.accentColor)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Back to the game list")
+        .help((controller.isNotchPresentation && !inUnifiedWindow) ? "Notch-Spielinfos schließen" : "Zur Spielübersicht")
     }
 
     // MARK: - Score header
@@ -90,17 +151,18 @@ struct MatchDetailScene: View {
             HStack(spacing: 4) {
                 if live.isLive { LiveDot(size: 5) }
                 Text(stateText)
-                    .font(.caption2.weight(.semibold))
+                    .sbFont(14, weight: .semibold)
                     .foregroundStyle(live.isLive ? Theme.live : .secondary)
                 if let stage = live.stage {
-                    Text("·").font(.caption2).foregroundStyle(.tertiary)
+                    Text("·").sbFont(14).foregroundStyle(.tertiary)
                     Text(stage)
-                        .font(.caption2.weight(.medium))
+                        .sbFont(14, weight: .medium)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
             }
         }
+        .statCard(padding: 12, selected: true)
     }
 
     private func teamRow(name: String, score: Int, logo: String?, home: Bool) -> some View {
@@ -112,17 +174,17 @@ struct MatchDetailScene: View {
                 LogoView(teamID: name, sport: live.sport, league: live.league,
                          label: name, size: 20, overrideURL: logo)
                 Text(name)
-                    .font(.system(size: 15, weight: .semibold))
+                    .sbFont(17, weight: .semibold)
                     .lineLimit(1)
                 if tappable {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 9, weight: .bold))
+                        .sbFont(14, weight: .bold)
                         .foregroundStyle(.tertiary)
                 }
                 Spacer(minLength: 8)
-                if live.isLive || live.isFinal {
+                if live.hasReportedScore {
                     Text("\(score)")
-                        .font(.system(size: 17, weight: .heavy, design: .rounded))
+                        .sbFont(20, weight: .heavy)
                         .monospacedDigit()
                 }
             }
@@ -130,11 +192,14 @@ struct MatchDetailScene: View {
         }
         .buttonStyle(.plain)
         .disabled(!tappable)
-        .help(tappable ? "View \(name)’s fixtures & form" : "")
+        .help(tappable ? "Spielplan und Form von \(name) öffnen" : "")
     }
 
     private var stateText: String {
-        if live.isFinal { return MatchFocus.isOvertime(live) ? "AET" : "FT" }
+        if live.isFinal { return "Endstand" }
+        if live.hasUnconfirmedStatus {
+            return live.hasReportedScore ? "Gemeldeter Stand · Live-Status unbestätigt" : "Spielstand / Status offen"
+        }
         if live.isLive { return live.gameClock.isEmpty ? "Live" : live.gameClock }
         return live.scheduledTimeText
     }
@@ -143,40 +208,46 @@ struct MatchDetailScene: View {
 
     @ViewBuilder
     private var tabbedContent: some View {
-        if controller.detailLoading && detail == nil {
+        if (controller.detailLoading || formLoading) && detail == nil {
             centered {
                 ProgressView().controlSize(.small)
-                Text("Loading match detail…")
-                    .font(.caption)
+                Text("Spieldetail wird geladen …")
+                    .sbFont(14)
                     .foregroundStyle(.secondary)
             }
         } else if availableTabs.isEmpty {
             centered {
                 Image(systemName: "soccerball")
-                    .font(.title2)
+                    .sbFont(22)
                     .foregroundStyle(.tertiary)
-                Text(live.isLive ? "No match detail yet" : "No match detail recorded")
-                    .font(.caption)
+                Text(live.isLive ? "Noch keine Spieldetails vorhanden" : "Keine Spieldetails erfasst")
+                    .sbFont(14)
                     .foregroundStyle(.secondary)
-                Text("Full coverage on ESPN")
-                    .font(.caption2)
+                Text("Daten: OpenLigaDB – Umfang je nach Community-Pflege")
+                    .sbFont(14)
                     .foregroundStyle(.tertiary)
             }
         } else {
             VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                 if availableTabs.count > 1 {
-                    tabStrip
+                    tabStrip.fixedSize(horizontal: false, vertical: true)
+                        .background(PopupHeightReporter(extra: Theme.Spacing.sm))
                 }
-                ScrollView(.vertical, showsIndicators: true) {
-                    tabBody(availableTabs.contains(selectedTab) ? selectedTab : (availableTabs.first ?? .timeline))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                if (availableTabs.contains(selectedTab) ? selectedTab : (availableTabs.first ?? .timeline)) == .table {
+                    tableTab
+                } else {
+                    RememberedScroll(key: controller.popupSceneKey + "|" + selectedTab.rawValue) {
+                        tabBody(availableTabs.contains(selectedTab) ? selectedTab : (availableTabs.first ?? .timeline))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
         }
     }
 
     /// Horizontally-scrollable pill tab bar. A `.segmented` Picker can't fit the
-    /// six/seven detail tabs in the 320pt popup — "Timeline" truncated to "…line"
+    /// six/seven detail tabs in the 320pt popup — "Spielverlauf" truncated to "…line"
     /// and the row overflowed. A scrolling chip row never truncates at any tab
     /// count and reads like Stocks / News. The selected chip auto-centers.
     private var tabStrip: some View {
@@ -199,10 +270,11 @@ struct MatchDetailScene: View {
     private func tabChip(_ tab: DetailTab) -> some View {
         let selected = tab == selectedTab
         return Button {
+            userSelectedDetailTab = true
             withAnimation(.easeInOut(duration: 0.15)) { selectedTab = tab }
         } label: {
             Text(tab.rawValue)
-                .font(.caption.weight(selected ? .semibold : .medium))
+                .sbFont(14, weight: selected ? .semibold : .medium)
                 .foregroundStyle(selected ? Color.white : Color.secondary)
                 .padding(.horizontal, Theme.Spacing.md)
                 .padding(.vertical, Theme.Spacing.xs + 1)
@@ -238,8 +310,8 @@ struct MatchDetailScene: View {
             ForEach(events) { eventRow($0) }
             if !commentary.isEmpty {
                 if !events.isEmpty {
-                    Text("COMMENTARY")
-                        .font(.caption2.weight(.bold))
+                    Text("KOMMENTAR")
+                        .sbFont(14, weight: .bold)
                         .foregroundStyle(.tertiary)
                         .padding(.top, Theme.Spacing.sm)
                 }
@@ -252,38 +324,38 @@ struct MatchDetailScene: View {
         let emphasised = event.kind == .goal
         return HStack(alignment: .top, spacing: Theme.Spacing.md) {
             Text(event.clock.isEmpty ? "·" : event.clock)
-                .font(.caption2.weight(.bold))
+                .sbFont(14, weight: .bold)
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .frame(width: 40, alignment: .leading)
             Image(systemName: event.kind.symbol)
-                .font(.caption)
+                .sbFont(14)
                 .foregroundStyle(glyphTint(event.kind))
                 .frame(width: 16)
             Text(event.text)
-                .font(.caption)
+                .sbFont(14)
                 .foregroundStyle(emphasised ? .primary : .secondary)
                 .fontWeight(emphasised ? .semibold : .regular)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
     }
 
     private func commentaryRow(_ item: CommentaryItem) -> some View {
         HStack(alignment: .top, spacing: Theme.Spacing.md) {
             Text(item.clock.isEmpty ? "·" : item.clock)
-                .font(.caption2.weight(.bold))
+                .sbFont(14, weight: .bold)
                 .monospacedDigit()
                 .foregroundStyle(.tertiary)
                 .frame(width: 40, alignment: .leading)
             Text(item.text)
-                .font(.caption)
+                .sbFont(14)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
         }
-        .padding(.vertical, 1)
+        .padding(.vertical, 3)
     }
 
     private func glyphTint(_ kind: KeyEvent.Kind) -> Color {
@@ -303,9 +375,9 @@ struct MatchDetailScene: View {
         let stats = detail?.teamStats ?? []
         VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             HStack {
-                Text(live.homeTeam).font(.caption2.weight(.bold))
+                Text(live.homeTeam).sbFont(14, weight: .bold)
                 Spacer()
-                Text(live.awayTeam).font(.caption2.weight(.bold))
+                Text(live.awayTeam).sbFont(14, weight: .bold)
             }
             .foregroundStyle(.secondary)
             ForEach(stats) { statRow($0) }
@@ -316,15 +388,15 @@ struct MatchDetailScene: View {
         VStack(spacing: 3) {
             HStack {
                 Text(stat.home)
-                    .font(.caption.weight(.semibold))
+                    .sbFont(14, weight: .semibold)
                     .monospacedDigit()
                 Spacer()
                 Text(stat.label)
-                    .font(.caption2)
+                    .sbFont(14)
                     .foregroundStyle(.secondary)
                 Spacer()
                 Text(stat.away)
-                    .font(.caption.weight(.semibold))
+                    .sbFont(14, weight: .semibold)
                     .monospacedDigit()
             }
             if let split = stat.split {
@@ -359,10 +431,10 @@ struct MatchDetailScene: View {
     private func lineupSection(team: String, lineup: Lineup) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Text(team).font(.caption.weight(.bold))
+                Text(team).sbFont(14, weight: .bold)
                 if !lineup.formation.isEmpty {
                     Text(lineup.formation)
-                        .font(.caption2.weight(.semibold))
+                        .sbFont(14, weight: .semibold)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 1)
@@ -371,8 +443,8 @@ struct MatchDetailScene: View {
             }
             ForEach(lineup.starters) { playerRow($0) }
             if !lineup.subs.isEmpty {
-                Text("BENCH")
-                    .font(.caption2.weight(.bold))
+                Text("ERSATZBANK")
+                    .sbFont(14, weight: .bold)
                     .foregroundStyle(.tertiary)
                     .padding(.top, 2)
                 ForEach(lineup.subs) { playerRow($0) }
@@ -383,27 +455,27 @@ struct MatchDetailScene: View {
     private func playerRow(_ p: LineupPlayer) -> some View {
         HStack(spacing: Theme.Spacing.sm) {
             Text(p.jersey.isEmpty ? "–" : p.jersey)
-                .font(.caption2.weight(.bold))
+                .sbFont(14, weight: .bold)
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .frame(width: 18, alignment: .trailing)
             Text(p.name)
-                .font(.caption)
+                .sbFont(14)
                 .lineLimit(1)
             if p.subbedOut {
                 Image(systemName: "arrow.down.circle.fill")
-                    .font(.system(size: 9))
+                    .sbFont(14)
                     .foregroundStyle(.red)
             }
             if p.subbedIn {
                 Image(systemName: "arrow.up.circle.fill")
-                    .font(.system(size: 9))
+                    .sbFont(14)
                     .foregroundStyle(.green)
             }
             Spacer(minLength: 4)
             if !p.position.isEmpty {
                 Text(p.position)
-                    .font(.caption2)
+                    .sbFont(14)
                     .foregroundStyle(.tertiary)
             }
         }
@@ -419,15 +491,15 @@ struct MatchDetailScene: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.md) {
             if !teamShots.isEmpty {
                 HStack {
-                    Text(live.homeTeam).font(.caption2.weight(.bold))
+                    Text(live.homeTeam).sbFont(14, weight: .bold)
                     Spacer()
-                    Text(live.awayTeam).font(.caption2.weight(.bold))
+                    Text(live.awayTeam).sbFont(14, weight: .bold)
                 }
                 .foregroundStyle(.secondary)
                 ForEach(teamShots) { statRow($0) }
             }
             if !shooters.isEmpty {
-                sectionHeader("TOP SHOTS")
+                sectionHeader("SCHÜSSE")
                 shootersHeaderRow
                 ForEach(shooters) { shooterRow($0) }
             }
@@ -437,22 +509,22 @@ struct MatchDetailScene: View {
     /// Column headings for the shooters list.
     private var shootersHeaderRow: some View {
         HStack(spacing: 0) {
-            Text("Player").frame(maxWidth: .infinity, alignment: .leading)
+            Text("Spieler").frame(maxWidth: .infinity, alignment: .leading)
             Text("Sh").frame(width: 28, alignment: .trailing)
             Text("SOG").frame(width: 36, alignment: .trailing)
             Text("G").frame(width: 24, alignment: .trailing)
         }
-        .font(.system(size: 9, weight: .bold))
+        .sbFont(14, weight: .bold)
         .foregroundStyle(.tertiary)
     }
 
     private func shooterRow(_ s: Shooter) -> some View {
         HStack(spacing: 0) {
             HStack(spacing: 4) {
-                Text(s.name).font(.caption).lineLimit(1)
+                Text(s.name).sbFont(14).lineLimit(1)
                 if !s.team.isEmpty {
                     Text(s.team)
-                        .font(.system(size: 9, weight: .bold))
+                        .sbFont(14, weight: .bold)
                         .foregroundStyle(.tertiary)
                 }
             }
@@ -464,7 +536,7 @@ struct MatchDetailScene: View {
                 .foregroundStyle(s.goals > 0 ? Color.accentColor : .primary)
                 .frame(width: 24, alignment: .trailing)
         }
-        .font(.system(size: 11))
+        .sbFont(14)
         .monospacedDigit()
         .padding(.vertical, 1)
     }
@@ -475,27 +547,29 @@ struct MatchDetailScene: View {
     private var tableTab: some View {
         let form = detail?.form ?? []
         let h2h = detail?.headToHead ?? []
-        let standings = detail?.standings ?? []
         VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-            if !form.isEmpty {
-                sectionHeader("RECENT FORM")
-                ForEach(form) { formRow($0) }
+            DisclosureGroup("Form und direkte Duelle", isExpanded: $showFormDetails) {
+                RememberedScroll(key: controller.popupSceneKey + "|form", reportHeight: false) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(currentForm ? "Abgeschlossene Ligaspiele bis heute, jüngstes zuerst." : "Verfügbare abgeschlossene Ligaspiele vor dieser Partie, jüngstes zuerst.")
+                            .sbFont(14).foregroundStyle(.secondary)
+                        ForEach(form) { formRow($0) }
+                        ForEach(h2h) { h2hRow($0) }
+                    }.frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                }.frame(height: 150)
             }
-            if !h2h.isEmpty {
-                sectionHeader("HEAD-TO-HEAD")
-                ForEach(h2h) { h2hRow($0) }
-            }
-            if !standings.isEmpty {
-                sectionHeader("STANDINGS")
-                standingsHeaderRow
-                ForEach(standings) { standingsRow($0) }
-            }
+            .sbFont(14)
+            .fixedSize(horizontal: false, vertical: true)
+            .background(PopupHeightReporter(extra: Theme.Spacing.md))
+            MatchdayTablePane(leagueID: live.league, fallback: detail?.standings ?? [],
+                highlighted: [live.homeTeam, live.awayTeam], scrollKey: controller.popupSceneKey + "|table",
+                openWindow: { controller.dismiss(); TablesWindow.shared.show(leagueID: live.league) })
         }
     }
 
     private func sectionHeader(_ text: String) -> some View {
         Text(text)
-            .font(.caption2.weight(.bold))
+            .sbFont(14, weight: .bold)
             .foregroundStyle(.tertiary)
             .padding(.top, 2)
     }
@@ -504,15 +578,20 @@ struct MatchDetailScene: View {
     private func formRow(_ guide: FormGuide) -> some View {
         HStack(spacing: Theme.Spacing.sm) {
             Text(guide.team)
-                .font(.caption.weight(.bold))
-                .frame(width: 44, alignment: .leading)
+                .sbFont(14, weight: .bold)
+                .lineLimit(1)
+                .frame(width: 118, alignment: .leading)
+                .help(guide.team)
             ForEach(guide.results) { result in
-                Text(outcomeLetter(result.outcome))
-                    .font(.system(size: 10, weight: .heavy))
-                    .foregroundStyle(.white)
-                    .frame(width: 16, height: 16)
-                    .background(outcomeColor(result.outcome), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-                    .help(result.summary)
+                Button { board.openEvent(id: result.id, leagueID: live.league) } label: {
+                    Text(outcomeLetter(result.outcome))
+                        .sbFont(14, weight: .heavy)
+                        .foregroundStyle(.white)
+                        .frame(width: 20, height: 20)
+                        .background(outcomeColor(result.outcome), in: RoundedRectangle(cornerRadius: 4))
+                }
+                .buttonStyle(.plain)
+                .help(result.summary + " · Klick: Spieldetail öffnen")
             }
             Spacer(minLength: 4)
         }
@@ -525,12 +604,13 @@ struct MatchDetailScene: View {
                 .fill(outcomeColor(game.outcome))
                 .frame(width: 6, height: 6)
             Text(game.line)
-                .font(.caption.weight(.semibold))
+                .sbFont(14, weight: .semibold)
                 .monospacedDigit()
-                .lineLimit(1)
+                .lineLimit(2)
+                .help(game.line)
             Spacer(minLength: 4)
             Text(game.date)
-                .font(.caption2)
+                .sbFont(14)
                 .foregroundStyle(.tertiary)
                 .monospacedDigit()
         }
@@ -542,12 +622,13 @@ struct MatchDetailScene: View {
         HStack(spacing: 0) {
             Text("#").frame(width: 20, alignment: .leading)
             Text("Team").frame(maxWidth: .infinity, alignment: .leading)
-            Text("P").frame(width: 26, alignment: .trailing)
-            Text("W-D-L").frame(width: 52, alignment: .trailing)
-            Text("GD").frame(width: 34, alignment: .trailing)
-            Text("Pts").frame(width: 30, alignment: .trailing)
+            Text("Live").frame(width: 52, alignment: .center)
+            Text("Sp.").frame(width: 26, alignment: .trailing)
+            Text("S-U-N").frame(width: 52, alignment: .trailing)
+            Text("TD").frame(width: 34, alignment: .trailing)
+            Text("Pkt.").frame(width: 30, alignment: .trailing)
         }
-        .font(.system(size: 9, weight: .bold))
+        .sbFont(14, weight: .bold)
         .foregroundStyle(.tertiary)
     }
 
@@ -556,10 +637,9 @@ struct MatchDetailScene: View {
             Text(row.rank)
                 .frame(width: 20, alignment: .leading)
                 .foregroundStyle(.secondary)
-            Text(row.team)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            ProvisionalTableTeam(name: row.team, active: row.isProvisionalLive, liveScore: row.liveScore)
                 .fontWeight(row.isMatchTeam ? .bold : .regular)
+            ProvisionalLiveScoreBadge(score: row.liveScore, active: row.isProvisionalLive, teamName: row.team)
             Text(row.played).frame(width: 26, alignment: .trailing)
             Text(row.record).frame(width: 52, alignment: .trailing)
             Text(row.goalDiff).frame(width: 34, alignment: .trailing)
@@ -567,7 +647,7 @@ struct MatchDetailScene: View {
                 .fontWeight(.semibold)
                 .frame(width: 30, alignment: .trailing)
         }
-        .font(.system(size: 10))
+        .sbFont(14)
         .monospacedDigit()
         .padding(.vertical, 2)
         .padding(.horizontal, 4)
@@ -579,9 +659,9 @@ struct MatchDetailScene: View {
 
     private func outcomeLetter(_ o: FormResult.Outcome) -> String {
         switch o {
-        case .win: return "W"
-        case .draw: return "D"
-        case .loss: return "L"
+        case .win: return "S"
+        case .draw: return "U"
+        case .loss: return "N"
         case .unknown: return "–"
         }
     }
@@ -604,7 +684,7 @@ struct MatchDetailScene: View {
                 sectionHeader("MONEYLINE")
                 oddsRow(odds.homeTeam, odds.homeMoneyline)
                 if !odds.drawMoneyline.isEmpty {
-                    oddsRow("Draw", odds.drawMoneyline)
+                    oddsRow("Unentschieden", odds.drawMoneyline)
                 }
                 oddsRow(odds.awayTeam, odds.awayMoneyline)
 
@@ -620,7 +700,7 @@ struct MatchDetailScene: View {
 
                 if !odds.provider.isEmpty {
                     Text("Odds via \(odds.provider)")
-                        .font(.caption2)
+                        .sbFont(14)
                         .foregroundStyle(.tertiary)
                         .padding(.top, 2)
                 }
@@ -628,16 +708,16 @@ struct MatchDetailScene: View {
         }
     }
 
-    /// One moneyline row: team (or "Draw") on the left, American price on the
+    /// One moneyline row: team (or "Unentschieden") on the left, American price on the
     /// right. An empty price reads as "—" rather than a blank gap.
     private func oddsRow(_ label: String, _ price: String) -> some View {
         HStack {
             Text(label)
-                .font(.caption.weight(.semibold))
+                .sbFont(14, weight: .semibold)
                 .lineLimit(1)
             Spacer(minLength: 8)
             Text(price.isEmpty ? "—" : price)
-                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .sbFont(15, weight: .bold)
                 .monospacedDigit()
                 .foregroundStyle(price.hasPrefix("-") ? .primary : Color.accentColor)
         }
@@ -648,11 +728,11 @@ struct MatchDetailScene: View {
     private func oddsLine(_ label: String, _ value: String) -> some View {
         HStack {
             Text(label)
-                .font(.caption)
+                .sbFont(14)
                 .foregroundStyle(.secondary)
             Spacer(minLength: 8)
             Text(value)
-                .font(.caption.weight(.semibold))
+                .sbFont(14, weight: .semibold)
                 .monospacedDigit()
         }
         .padding(.vertical, 1)
@@ -666,11 +746,11 @@ struct MatchDetailScene: View {
             ForEach(detail?.info ?? []) { item in
                 HStack(alignment: .top) {
                     Text(item.label)
-                        .font(.caption.weight(.semibold))
+                        .sbFont(14, weight: .semibold)
                         .foregroundStyle(.secondary)
                         .frame(width: 90, alignment: .leading)
                     Text(item.value)
-                        .font(.caption)
+                        .sbFont(14)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
                 }
@@ -680,7 +760,11 @@ struct MatchDetailScene: View {
 
     private func centered<C: View>(@ViewBuilder _ content: () -> C) -> some View {
         VStack(spacing: Theme.Spacing.sm) { content() }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity)
+            .frame(height: 120)
+            .background(PopupHeightReporter())
     }
 
 }
+
+// StatBar: enlarged match-detail typography v1

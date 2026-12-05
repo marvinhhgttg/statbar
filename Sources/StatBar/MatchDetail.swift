@@ -121,8 +121,8 @@ struct Shooter: Identifiable, Equatable, Sendable {
 
 /// One row of the league table. Values come pre-formatted from the feed.
 struct StandingsRow: Identifiable, Equatable, Sendable {
-    /// Stable id = rank+team (a table never repeats a team).
-    var id: String { "\(rank)-\(team)" }
+    /// Stable team identity: changing rank must not recreate or jump the table row.
+    var id: String { OpenLigaIdentity.canonical(team) }
     let rank: String
     /// Full team name as the feed gives it, e.g. "Palmeiras".
     let team: String
@@ -134,6 +134,14 @@ struct StandingsRow: Identifiable, Equatable, Sendable {
     let points: String
     /// True for the two teams in the open match, so the table highlights them.
     let isMatchTeam: Bool
+    var isProvisionalLive: Bool = false
+    var isLiveProjection: Bool = false
+    var tableNote: String? = nil
+    var liveScore: ProvisionalLiveScore? = nil
+    var goalsFor: Int? = nil
+    var goalsAgainst: Int? = nil
+    var tableFetchedAt: Date? = nil
+    var isTableFresh: Bool = false
 }
 
 /// A team's recent-form strip: the side plus its last-five results newest-first.

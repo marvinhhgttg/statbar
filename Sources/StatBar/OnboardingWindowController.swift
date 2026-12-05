@@ -22,7 +22,7 @@ final class OnboardingWindowController {
         let root = OnboardingView { [weak self] requestNotifications in
             self?.complete(requestNotifications: requestNotifications)
         }
-        let hosting = NSHostingController(rootView: root)
+        let hosting = NSHostingController(rootView: root.matchdayScreen())
 
         let window = NSWindow(contentViewController: hosting)
         window.title = "Welcome to StatBar"

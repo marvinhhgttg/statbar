@@ -1,0 +1,17 @@
+{
+  "Sources/StatBar/MatchdayTablePane.swift": {
+    "created": false,
+    "before": "6cf98a0144b500e839d64b53f981b935b8109c57ae61ed6b47514d6017f26b54",
+    "after": "258f5ba3aecbdd6812457596adb2e46c5750364b91736d08da259868e9c33c04"
+  },
+  "Sources/StatBar/UnifiedLeagueTable.swift": {
+    "created": true,
+    "before": null,
+    "after": "4398ad162faf8d5355a5741863a133646639d3e4934f17ac1a3a253471beb0d1"
+  },
+  "Tests/StatBarTests/UnifiedLeagueTableTests.swift": {
+    "created": true,
+    "before": null,
+    "after": "38f7091bf4bfb98fd41ba1b6b9fab55deb3ae6f74520042eaaaa943dc4ce9c92"
+  }
+}

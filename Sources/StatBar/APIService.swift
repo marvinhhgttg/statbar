@@ -1,3 +1,4 @@
+// OpenLigaDB migration v1 applied
 import Foundation
 
 struct Match: Codable, Equatable {
@@ -42,7 +43,8 @@ struct Match: Codable, Equatable {
     /// from the league + both teams (lowercased, hyphenated). League-scoped so
     /// the same fixture in two competitions never collides.
     var matchID: String {
-        "\(league)-\(homeTeam)-\(awayTeam)"
+        if let eventID = espnEventID, eventID.hasPrefix("oldb:") { return eventID }
+        return         "\(league)-\(homeTeam)-\(awayTeam)"
             .lowercased()
             .replacingOccurrences(of: " ", with: "-")
     }
@@ -59,6 +61,7 @@ struct Match: Codable, Equatable {
     /// Falls back to the feed's clock string, then a plain "Scheduled", so a row
     /// is never blank.
     var scheduledTimeText: String {
+        if hasUnconfirmedStatus { return "Status offen" }
         guard let kickoff else {
             return gameClock.isEmpty ? "Scheduled" : gameClock
         }
@@ -74,6 +77,7 @@ struct Match: Codable, Equatable {
     /// just the clock for today ("7:30 PM"), prefixed with the weekday otherwise
     /// ("Sat 7:30 PM"). Keeps the pinned-upcoming title short.
     var menuBarStartText: String {
+        if hasUnconfirmedStatus { return "Status offen" }
         guard let kickoff else { return "Scheduled" }
         let time = kickoff.formatted(date: .omitted, time: .shortened)
         if Calendar.current.isDateInToday(kickoff) { return time }
@@ -89,29 +93,11 @@ actor APIService {
     private init() {}
 
     func fetchAllMatches() async -> [Match] {
-        let leagues = await UserPreferencesManager.shared.activeLeagues
-
-        // Fan out: every league fetch is independent, so run them concurrently
-        // instead of serially — total refresh latency becomes the slowest single
-        // league, not the sum of all of them. Matters as the catalog grows.
-        // Results are reassembled in catalog (priority) order so the popup and
-        // Smart Focus see a stable, deterministic ordering regardless of which
-        // request finished first. A single league's failure still falls back to
-        // its own cache without affecting the rest (see `fetchESPNMatches`).
-        let indexed = await withTaskGroup(of: (Int, [Match]).self) { group in
-            for (index, league) in leagues.enumerated() {
-                group.addTask { (index, await self.fetchESPNMatches(for: league)) }
-            }
-            var collected: [(Int, [Match])] = []
-            for await result in group { collected.append(result) }
-            return collected
-        }
-
-        return indexed.sorted { $0.0 < $1.0 }.flatMap { $0.1 }
+        await OpenLigaDBProvider.shared.fetchAllMatches()
     }
 
     func loadCachedMatches() async -> [Match] {
-        await UserPreferencesManager.shared.activeLeagues.flatMap { loadCachedMatches(for: $0.id) }
+        await OpenLigaDBProvider.shared.loadCachedMatches()
     }
 
     private func loadCachedMatches(for leagueID: String) -> [Match] {
@@ -161,37 +147,7 @@ actor APIService {
     /// the team page can emphasize the team whose page is open. Nil = no highlight
     /// (the empty-state caller).
     func fetchStandings(for league: LeagueDefinition, highlight: String? = nil) async -> [StandingsRow] {
-        guard let url = Config.API.espnStandings(
-            sportSlug: LeagueDefinition.espnSportSlug, leagueSlug: league.id
-        ) else { return [] }
-
-        do {
-            let data = try await fetchData(from: url)
-            let resp = try JSONDecoder().decode(StandingsResponse.self, from: data)
-            let entries = resp.children?.first?.standings?.entries ?? []
-            // The feed returns the table already sorted by position, so rank is
-            // the row index — there's no per-entry rank stat in the v2 feed.
-            return entries.enumerated().compactMap { idx, entry -> StandingsRow? in
-                guard let name = entry.team?.shortDisplayName ?? entry.team?.displayName,
-                      !name.isEmpty else { return nil }
-                var byName: [String: StandingsStat] = [:]
-                for s in entry.stats ?? [] { if let n = s.name { byName[n] = s } }
-                let record = [byName["wins"], byName["ties"], byName["losses"]]
-                    .compactMap { $0?.displayValue }.joined(separator: "-")
-                return StandingsRow(
-                    rank: "\(idx + 1)",
-                    team: name,
-                    played: byName["gamesPlayed"]?.displayValue ?? "",
-                    record: record,
-                    goalDiff: byName["pointDifferential"].map(Self.signedStat) ?? "",
-                    points: byName["points"]?.displayValue ?? "",
-                    isMatchTeam: highlight.map { Self.namesMatch($0, name) } ?? false
-                )
-            }
-        } catch {
-            Log.api.error("\(league.displayName, privacy: .public) standings failed: \(error.localizedDescription, privacy: .public)")
-            return []
-        }
+        await OpenLigaDBProvider.shared.fetchStandings(for: league, highlight: highlight)
     }
 
     /// Loose name overlap used to flag a team's standings row — abbreviations vs
@@ -234,17 +190,7 @@ actor APIService {
     /// can't be addressed; a failed schedule or table degrades to an empty section
     /// rather than blocking. Called only when a team page opens, never on the loop.
     func fetchTeamPage(leagueID: String, teamID: String, teamName: String) async -> TeamPage? {
-        guard let league = LeagueCatalog.byID(leagueID) else { return nil }
-
-        async let schedule = fetchTeamSchedule(league: league, teamID: teamID)
-        async let table = fetchStandings(for: league, highlight: teamName)
-        let (games, standings) = await (schedule, table)
-
-        let results = games.filter(\.played)
-            .sorted { ($0.kickoff ?? .distantPast) > ($1.kickoff ?? .distantPast) }
-        let fixtures = games.filter { !$0.played }
-            .sorted { ($0.kickoff ?? .distantFuture) < ($1.kickoff ?? .distantFuture) }
-        return TeamPage(team: teamName, results: results, fixtures: fixtures, standings: standings)
+        await OpenLigaDBProvider.shared.fetchTeamPage(leagueID: leagueID, teamID: teamID, teamName: teamName)
     }
 
     private func fetchTeamSchedule(league: LeagueDefinition, teamID: String, season: Int? = nil) async -> [TeamGame] {
@@ -355,34 +301,8 @@ actor APIService {
     /// (0.5s → 1s → 2s). 4xx responses bail immediately. Throws after the last
     /// attempt so the caller can fall back to the on-disk cache.
     private func fetchData(from url: URL, maxAttempts: Int = 3) async throws -> Data {
-        var delayNanos: UInt64 = 500_000_000
-        var lastError: Error = URLError(.unknown)
-
-        for attempt in 1...maxAttempts {
-            do {
-                let (data, response) = try await URLSession.shared.data(from: url)
-                guard let http = response as? HTTPURLResponse else {
-                    throw URLError(.badServerResponse)
-                }
-                if (400...499).contains(http.statusCode) {
-                    throw ClientError(status: http.statusCode)
-                }
-                guard (200...299).contains(http.statusCode) else {
-                    throw URLError(.badServerResponse)
-                }
-                return data
-            } catch let error as ClientError {
-                throw error // permanent — no retry
-            } catch {
-                lastError = error
-                if attempt < maxAttempts {
-                    Log.api.notice("Attempt \(attempt, privacy: .public)/\(maxAttempts, privacy: .public) failed — backing off \(Double(delayNanos) / 1e9, privacy: .public)s")
-                    try? await Task.sleep(nanoseconds: delayNanos)
-                    delayNanos *= 2
-                }
-            }
-        }
-        throw lastError
+        // Retired ESPN networking path: retained decoders remain testable offline.
+        throw URLError(.unsupportedURL)
     }
 
     /// ESPN scoreboard dates come as ISO8601 without seconds (e.g.
@@ -572,21 +492,7 @@ actor APIService {
     /// or the request fails — the detail view then shows an empty state rather
     /// than blocking. Called only when a detail view opens, never on the loop.
     func fetchMatchDetail(for match: Match) async -> MatchDetail? {
-        guard let league = LeagueCatalog.byID(match.league),
-              let eventID = match.espnEventID,
-              let url = Config.API.espnSummary(
-                  sportSlug: LeagueDefinition.espnSportSlug,
-                  leagueSlug: league.id,
-                  event: eventID
-              ) else { return nil }
-
-        do {
-            let data = try await fetchData(from: url)
-            return decodeMatchDetail(from: data, matchID: match.matchID)
-        } catch {
-            Log.api.error("Detail fetch failed for \(match.matchID, privacy: .public): \(error.localizedDescription, privacy: .public)")
-            return nil
-        }
+        await OpenLigaDBProvider.shared.fetchMatchDetail(for: match)
     }
 
     // MARK: - Detail decoding

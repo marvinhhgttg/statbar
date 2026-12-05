@@ -1,0 +1,127 @@
+{
+  "Sources/StatBar/AppDelegate.swift": {
+    "created": false,
+    "before": "1e9aa51988ce01c0e50284789e7ff4109ca43bcc346891aae71c9d82ccbfe172",
+    "after": "59ff154136fcab2137c952524abe4346c2ceb6aa0f2cbe5b129f370d8b6645c7"
+  },
+  "Sources/StatBar/HSVAnalysisViews.swift": {
+    "created": false,
+    "before": "778ed1555d05318044fa60125f1b30a7c0449f5c767a0356c61a9e9ed7984389",
+    "after": "8f215bdebb3b2c1b41d21c805a4104da88cab9c4b9b4406ffac6376ec329afe3"
+  },
+  "Sources/StatBar/HSVFanViews.swift": {
+    "created": false,
+    "before": "0a460ba79222e71ee4f4f49772b64d10fb5614850f61913ad4d03b3d1ea3ff33",
+    "after": "efbc0a9cff61bd58e0aa1a6319e70e97ae93f5cb371b2d451692195fb3a12fd8"
+  },
+  "Sources/StatBar/HSVReportMailViews.swift": {
+    "created": false,
+    "before": "f447e5c9f15f298b31ca5799585a6525539a643957f7d582f6403fdc20970716",
+    "after": "ba41b73ad18f278ff62cf5391a4e5f71c412755d12c269eaffc9c4121c1ed913"
+  },
+  "Sources/StatBar/HSVSimulationViews.swift": {
+    "created": false,
+    "before": "f343b16b6cedb64b56d952f1137b16546aba745790744023ff65843fa8884c22",
+    "after": "35fc4c0677d8f30457c16306a2c88a8f1a624f00b38a1f1f7a61683579334dbc"
+  },
+  "Sources/StatBar/HSVSupplementViews.swift": {
+    "created": false,
+    "before": "5c53d1149b2ec05444f4993c9acbeabb6f8f3e6e0142c3400294c2316f13c5a4",
+    "after": "da86df0c3f9ab50296c560e0c51659215735331a25229705c3d4ba9b0f1a159c"
+  },
+  "Sources/StatBar/LiveLeagueTables.swift": {
+    "created": false,
+    "before": "b43dceb92cd1bb10a131fb5178c9031ba9e2006412ec67aa00d334ca69c6f41d",
+    "after": "2ef80af58869f2703f051c8cc8bea92d416c491f9845afd979e9fa3cf90cef09"
+  },
+  "Sources/StatBar/MatchBoardViews.swift": {
+    "created": false,
+    "before": "fef3900bb17b1a37b6e334cc66f9c1dd519b0efc6ea1a1331164a872a73c5a4d",
+    "after": "1e5f82874d3558b6c6475c82105c106fb1bd7d3770dd0460401df7270a4cc89c"
+  },
+  "Sources/StatBar/MatchDetailScene.swift": {
+    "created": false,
+    "before": "7f4f50ea9d3aef4db8d6dd4d24c89d5db4f02cad9f0dcd57e1463c3f170eadfb",
+    "after": "1cb70a9ab0dae245c885a88edf6edeb5d578c001b73189a7fea7c50e3b0803fb"
+  },
+  "Sources/StatBar/MatchdayComponents.swift": {
+    "created": false,
+    "before": "20da67c93a5b57591ad968fa415dac41ff979f25da9dccfb1b1a0c2fa2c1e4f6",
+    "after": "38b7ead98cdd6aaa7b78d383f442237295d77881002f9a1f56d3a431ce0e94a5"
+  },
+  "Sources/StatBar/MatchdayTablePane.swift": {
+    "created": false,
+    "before": "258f5ba3aecbdd6812457596adb2e46c5750364b91736d08da259868e9c33c04",
+    "after": "cabbf07ef3c1ec2f0531782c2d840ced3ea06e3d2d28d14a65ae16dd4611df6a"
+  },
+  "Sources/StatBar/NotchScoreController.swift": {
+    "created": false,
+    "before": "4b9a855c0ef3f6d2b98068476956d219440200740bafd37b44b117de85be579a",
+    "after": "9463abbe1cd8d69eceaab785adc5fe20d034cf47a9cf2566533b3df85fc885d0"
+  },
+  "Sources/StatBar/OnboardingView.swift": {
+    "created": false,
+    "before": "6472f7263a07f7dc83106b81f4eef17e99b992782b87a11a6763aed65fdb8c8b",
+    "after": "d769e1baea237254370a9c997a9037fb40574171fccf981398c1f450ce64063b"
+  },
+  "Sources/StatBar/PopupBackground.swift": {
+    "created": false,
+    "before": "f47c3b25f6c5be8aaec7edaa6bc5d9495df48280242b89a0e5b22681e26b4d7e",
+    "after": "18e262625f8ea1cdc9bf561cba85c19724ca59bba3cfaabeeefffbe357711a6d"
+  },
+  "Sources/StatBar/PopupController.swift": {
+    "created": false,
+    "before": "559d7ab07b7de7ba7b7b2bb979ddb9d11f17f9c74df7fd57301075859c61e511",
+    "after": "e8fd0cb8eb6bbcf45d040e363a76dd4e18e5e66435da45021b72c47a06db85df"
+  },
+  "Sources/StatBar/SettingsView.swift": {
+    "created": false,
+    "before": "159f874a47a4c10da0fd7fd8baf8b3f8d15a4826bb3952a3943c7fe83c52af1a",
+    "after": "faa6911578040c93500fc31b81f401b4d31bfeeb19439f5951ec3cf19877f0b6"
+  },
+  "Sources/StatBar/SettingsWindowController.swift": {
+    "created": false,
+    "before": "1881ebb62370cdf76bdb682c659a71b46ece6d97e675297cdfadb63c23e145ab",
+    "after": "860b3b73481dc04fbc79dd5b040ec29d1ad2131ac985dc37102c4d8c3ac64d0a"
+  },
+  "Sources/StatBar/StatsPopupView.swift": {
+    "created": false,
+    "before": "82efc62a3a0d78c43cc9c16a7b2453eba85fd73b7cbf602ac16dd5087c43c0e1",
+    "after": "73ee3feded4d6e405e149651fd8895448d46c9525d239d0155b861e8047dba12"
+  },
+  "Sources/StatBar/TablesWindow.swift": {
+    "created": false,
+    "before": "6ff5509a583a53bd34f7fa6d98a272b898f3ff5c51ad9c525adf112d94e605c5",
+    "after": "724577338777fef33be903bbc453bc37401a2cd65108a4ef03525f618228239d"
+  },
+  "Sources/StatBar/TeamPageScene.swift": {
+    "created": false,
+    "before": "c74ffce78b9ff47d282d865c8724222c9d1530a178cb7341777ed5d00fcb0db4",
+    "after": "4d7257c2ea9bcf160d6af2f590b800a86cee8f5b5428ea7f3e29abfb00058047"
+  },
+  "Sources/StatBar/Theme.swift": {
+    "created": false,
+    "before": "2feb80d6c4dc9128fc57b50222eb699169bbaf23d5c5bc46216db90de408982b",
+    "after": "b7e0cacf36f6ef995e9b5a4879ef6930ee80f2dccf979143cafcc7242410c0b0"
+  },
+  "Sources/StatBar/UnifiedLeagueTable.swift": {
+    "created": false,
+    "before": "4398ad162faf8d5355a5741863a133646639d3e4934f17ac1a3a253471beb0d1",
+    "after": "e4a21177d3736c2f07bbcdba28f353174296a4c93201045b76886a61c702f8f0"
+  },
+  "Sources/StatBar/SBInterface.swift": {
+    "created": true,
+    "before": null,
+    "after": "5d800d5d9e678dc1980f597dd48c0b8076ec5b4046ed9612707f942194c7d615"
+  },
+  "Sources/StatBar/SBCommands.swift": {
+    "created": true,
+    "before": null,
+    "after": "3a57c4e38091081d7371bdc09985cec95bc457b1a09762cd344d1096243dccc3"
+  },
+  "Tests/StatBarTests/SBInterfaceTests.swift": {
+    "created": true,
+    "before": null,
+    "after": "3e6138e158d931e30de5c75970b5082a5e7c10828e5b63b6bcaf04486fe75031"
+  }
+}

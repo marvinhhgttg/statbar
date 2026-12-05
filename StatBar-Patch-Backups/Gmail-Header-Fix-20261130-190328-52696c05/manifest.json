@@ -1,0 +1,12 @@
+{
+  "Sources/StatBar/HSVReportEmail.swift": {
+    "created": false,
+    "before": "4a58ca833f786f06d07bb8c9792d27eaa8238a93a9080b820e6810898eff5283",
+    "after": "7d4a854e0aa94794d9998a9132f5c989127b655bd8023c378b164ed5ed71078c"
+  },
+  "Tests/StatBarTests/HSVGMHeaderRegressionTests.swift": {
+    "created": true,
+    "before": null,
+    "after": "022a907f2a39ae3555a87c5e6a6e60c347abe055d2bb881cd92977f53a64a2dd"
+  }
+}

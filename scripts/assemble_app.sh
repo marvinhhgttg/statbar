@@ -30,4 +30,6 @@ cp "$BIN/$APP_NAME"               "$APP/Contents/MacOS/$APP_NAME"
 cp "$ROOT/Info.plist"             "$APP/Contents/Info.plist"
 cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 
+python3 "$ROOT/scripts/stamp_table_build.py" "$ROOT" "$APP"
+
 echo "==> assembled (UNSIGNED): $APP"

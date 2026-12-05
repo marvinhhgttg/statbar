@@ -15,7 +15,7 @@ enum Config {
         /// Whether to run an update check automatically at app launch. On — the
         /// check is silent (popup only when a newer version exists) and throttled
         /// to once per day inside `FreeUpdateChecker.checkForUpdatesInBackground`.
-        static let checkOnLaunch = true
+        static let checkOnLaunch = false
     }
 
     // MARK: - Score API endpoints

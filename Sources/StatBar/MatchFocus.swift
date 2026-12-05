@@ -16,12 +16,15 @@ enum MatchFocus {
     /// and league id. It adds a *small, capped* tiebreak bonus so leagues and
     /// teams you keep opening drift up among otherwise-equal games, without ever
     /// outranking a live game or a followed team.
-    static func score(_ match: Match, followedTeams: [Team], affinity: [String: Int] = [:]) -> Int {
+    static func score(_ match: Match, followedTeams: [Team], affinity: [String: Int] = [:], now: Date = Date()) -> Int {
         var score = 0
 
         // Live games dominate; recently finished still beat anything upcoming.
         switch match.status.lowercased() {
         case "live", "in": score += 1000
+        case "reported", "unknown":
+            let nearKickoff = match.kickoff.map { now.timeIntervalSince($0) >= 0 && now.timeIntervalSince($0) < 14400 } ?? false
+            score += nearKickoff ? 900 : 20
         case "final", "post": score += 300
         default: score += 50
         }
@@ -32,8 +35,11 @@ enum MatchFocus {
         }
 
         // Drama signals only meaningful while live.
-        if match.isLive {
-            if isOvertime(match) { score += 350 }
+        let recentReport = match.status == "reported" && match.kickoff.map {
+            now.timeIntervalSince($0) >= 0 && now.timeIntervalSince($0) < 14400
+        } == true
+        if match.isLive || recentReport {
+            if match.isLive && isOvertime(match) { score += 350 }
             if isCloseGame(match) { score += 250 }
         }
 
@@ -56,14 +62,33 @@ enum MatchFocus {
     }
 
     /// Matches ordered most- to least-relevant (stable for equal scores).
-    static func ranked(_ matches: [Match], followedTeams: [Team], affinity: [String: Int] = [:]) -> [Match] {
+    static func ranked(_ matches: [Match], followedTeams: [Team], affinity: [String: Int] = [:], now: Date = Date()) -> [Match] {
         matches
             .enumerated()
             .sorted { lhs, rhs in
-                let ls = score(lhs.element, followedTeams: followedTeams, affinity: affinity)
-                let rs = score(rhs.element, followedTeams: followedTeams, affinity: affinity)
+                let ls = score(lhs.element, followedTeams: followedTeams, affinity: affinity, now: now)
+                let rs = score(rhs.element, followedTeams: followedTeams, affinity: affinity, now: now)
                 if ls != rs { return ls > rs }
-                return lhs.offset < rhs.offset // preserve feed order on ties
+                // A total tie-break order avoids cycles when two different states
+                // happen to receive the same weighted relevance score.
+                let a = lhs.element
+                let b = rhs.element
+                func tier(_ match: Match) -> Int {
+                    if match.isLive { return 0 }
+                    if match.hasUnconfirmedStatus { return 1 }
+                    if match.isFinal { return 2 }
+                    return 3
+                }
+                let at = tier(a)
+                let bt = tier(b)
+                if at != bt { return at < bt }
+                if a.kickoff != b.kickoff {
+                    if at == 3 {
+                        return (a.kickoff ?? .distantFuture) < (b.kickoff ?? .distantFuture)
+                    }
+                    return (a.kickoff ?? .distantPast) > (b.kickoff ?? .distantPast)
+                }
+                return lhs.offset < rhs.offset
             }
             .map { $0.element }
     }
@@ -101,7 +126,7 @@ enum MatchFocus {
         var candidates: [(tier: Int, key: Date, match: Match)] = []
         for team in teams {
             let mine = matches.filter { followedSide($0, followedTeams: [team]) != nil }
-            if let live = mine.first(where: { $0.isLive }) {
+            if let live = mine.first(where: { $0.isLive || ($0.hasUnconfirmedStatus && $0.kickoff.map { now.timeIntervalSince($0) >= 0 && now.timeIntervalSince($0) < 10800 } == true) }) {
                 candidates.append((0, now, live))
             } else if let fin = mine.compactMap({ m -> (Date, Match)? in
                 guard m.isFinal, let seen = firstSeenFinal[m.matchID],
@@ -162,15 +187,9 @@ enum MatchFocus {
     /// that belongs to a followed team, or nil. Used to emphasize the followed
     /// side in the menu bar and popup without a badge. Same fuzzy rule as above.
     static func followedSide(_ match: Match, followedTeams: [Team]) -> String? {
-        guard !followedTeams.isEmpty else { return nil }
-        let sides = [match.homeTeam, match.awayTeam].filter { !$0.isEmpty }
         for team in followedTeams where team.sport == match.sport {
-            let name = team.name.lowercased()
-            let nameWords = Set(name.split(separator: " "))
-            for side in sides {
-                let lower = side.lowercased()
-                if name.contains(lower) || lower.contains(name) { return side }
-                if !nameWords.isDisjoint(with: Set(lower.split(separator: " "))) { return side }
+            for side in [match.homeTeam, match.awayTeam] {
+                if OpenLigaIdentity.same(team.name, side) { return side }
             }
         }
         return nil
