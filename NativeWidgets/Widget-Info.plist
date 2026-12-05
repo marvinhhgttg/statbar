@@ -15,7 +15,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.1</string>
 	<key>CFBundleVersion</key>
-	<string>14</string>
+	<string>15</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>NSExtension</key>
@@ -24,7 +24,7 @@
 		<string>com.apple.widgetkit-extension</string>
 	</dict>
 	<key>StatBarBuiltAt</key>
-	<string>2026-12-05T12:54:34.678150+00:00</string>
+	<string>2026-12-05T13:35:57.509196+00:00</string>
 	<key>StatBarCompactHSVCheck</key>
 	<string>v1</string>
 	<key>StatBarHSVCheckWidget</key>
@@ -37,12 +37,14 @@
 	<string>v1</string>
 	<key>StatBarHSVTrueTransparency</key>
 	<string>v1</string>
+	<key>StatBarNativeChromeContrastFix</key>
+	<string>v1</string>
 	<key>StatBarPortraitTable</key>
 	<string>v1</string>
 	<key>StatBarSharedWidgetIntentsPatch</key>
 	<string>shared-config-v1</string>
 	<key>StatBarSourceFingerprint</key>
-	<string>99ec8bd4ef57738164b026598ced3a96c79d79b2d99f70499e706760040dbffe</string>
+	<string>eac9af0df647f6667fbb46ccb8811f7aece34138315f5a5262dd52e16616aad5</string>
 	<key>StatBarStaticDiagnostic</key>
 	<string>v1</string>
 	<key>StatBarWindowChromeAndPinFix</key>

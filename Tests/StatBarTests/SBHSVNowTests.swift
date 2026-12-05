@@ -309,7 +309,7 @@ final class SBWindowChrome14NativeTests: XCTestCase {
         XCTAssertEqual(window.frame, frame)
         XCTAssertEqual(window.alphaValue, alpha)
         XCTAssertEqual(window.styleMask, mask.union(.fullSizeContentView))
-        XCTAssertTrue(window.titlebarAppearsTransparent)
+        XCTAssertFalse(window.titlebarAppearsTransparent)
         SBWindowTitlebarApplier.apply(to: window)
         XCTAssertEqual(window.frame, frame)
         XCTAssertEqual(window.alphaValue, alpha)
@@ -348,5 +348,60 @@ final class SBWindowChrome14NativeTests: XCTestCase {
         XCTAssertEqual(window.styleMask, mask)
         XCTAssertEqual(window.alphaValue, alpha)
         XCTAssertEqual(window.titlebarAppearsTransparent, transparent)
+    }
+}
+
+
+final class SBWindowChrome15ContrastTests: XCTestCase {
+    @MainActor
+    func testNativeTitlebarBackgroundIsNotSuppressed() {
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 50, y: 50, width: 400, height: 300),
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        window.titlebarAppearsTransparent = true
+        SBWindowTitlebarApplier.apply(to: window)
+        XCTAssertFalse(window.titlebarAppearsTransparent)
+        SBWindowAppearanceApplier.apply(to: window, opaque: false)
+        XCTAssertFalse(window.titlebarAppearsTransparent)
+        XCTAssertFalse(window.isOpaque)
+        XCTAssertEqual(window.backgroundColor, NSColor.clear)
+    }
+    @MainActor
+    func testTrafficLightOpacityDoesNotAlterEnabledState() throws {
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 50, y: 50, width: 400, height: 300),
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        SBWindowTitlebarApplier.apply(to: window)
+        let close = try XCTUnwrap(window.standardWindowButton(.closeButton))
+        let minimize = try XCTUnwrap(window.standardWindowButton(.miniaturizeButton))
+        let zoom = try XCTUnwrap(window.standardWindowButton(.zoomButton))
+        close.alphaValue = 0.3; minimize.alphaValue = 0.3; zoom.alphaValue = 0.3
+        close.isEnabled = false
+        let enabled = [close.isEnabled, minimize.isEnabled, zoom.isEnabled]
+        SBWindowTitlebarApplier.apply(to: window)
+        XCTAssertEqual([close.alphaValue, minimize.alphaValue, zoom.alphaValue], [1, 1, 1])
+        XCTAssertEqual([close.isEnabled, minimize.isEnabled, zoom.isEnabled], enabled)
+    }
+    @MainActor
+    func testNativeChromeKeepsFrameWindowAlphaAndLevel() {
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 50, y: 50, width: 400, height: 300),
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        window.alphaValue = 0.73
+        let frame = window.frame
+        let level = window.level
+        let alpha = window.alphaValue
+        SBWindowTitlebarApplier.apply(to: window)
+        SBWindowTitlebarApplier.apply(to: window)
+        XCTAssertEqual(window.frame, frame)
+        XCTAssertEqual(window.alphaValue, alpha)
+        XCTAssertEqual(window.level, level)
+        XCTAssertFalse(window.titlebarAppearsTransparent)
     }
 }

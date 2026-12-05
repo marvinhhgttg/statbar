@@ -88,7 +88,11 @@ enum SBWindowTitlebarApplier {
         guard !(window is NSPanel), window.styleMask.contains(.titled) else { return }
         let frame = window.frame
         if !window.styleMask.contains(.fullSizeContentView) { window.styleMask.insert(.fullSizeContentView) }
-        if !window.titlebarAppearsTransparent { window.titlebarAppearsTransparent = true }
+        // Preserve the shared translucent backdrop, but let AppKit draw native titlebar contrast.
+        if window.titlebarAppearsTransparent { window.titlebarAppearsTransparent = false }
+        for kind in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            if let button = window.standardWindowButton(kind), button.alphaValue != 1 { button.alphaValue = 1 }
+        }
         if window.frame != frame { window.setFrame(frame, display: false) }
     }
 }

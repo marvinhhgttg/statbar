@@ -1,0 +1,36 @@
+{
+  "snapshot": "StatBar macOS Build 15 native titlebar contrast candidate",
+  "created_utc": "2026-12-05T13:37:01.816234+00:00",
+  "branch": "snapshot/build15-fensterkontrast-20261205",
+  "base_branch": "snapshot/build14-r2-20261205",
+  "base_commit": "9509130ce13cb208a5d31cf6609fc9ab82e8d05e",
+  "installed_by_this_helper": false,
+  "visual_test_passed": false,
+  "widget_or_ios_sources_modified": false,
+  "files": [
+    {
+      "path": "NativeWidgets/Host-Info.plist",
+      "sha256": "8fc15be486a88f88e9c0c6230ac856720aad85509f10dd2ee9188faf44fecbcc"
+    },
+    {
+      "path": "NativeWidgets/Widget-Info.plist",
+      "sha256": "0c1571f4516edf88c1af4697cd08519b956116a596fe0149f63c226b94e641a3"
+    },
+    {
+      "path": "NativeWidgets/window-chrome-build15-result.json",
+      "sha256": "39419a5873855a03dc53dbe07ac065882b38f6f6bf802f9cfdb07f7f1b0055b5"
+    },
+    {
+      "path": "Sources/StatBar/SBWindowAppearance.swift",
+      "sha256": "e14fa74353d615b1f0fed2dce279bf1106613c0a1c2c45ae5d766182602aef7b"
+    },
+    {
+      "path": "Tests/StatBarTests/SBHSVNowTests.swift",
+      "sha256": "3611a6aee4b01e0963f4e42be3015575bdb71dadc4abd32fc131a28fb2b68ad5"
+    },
+    {
+      "path": "docs/StatBar-Mac-Build15-Fensterkontrast.md",
+      "sha256": "76a600425f136bd618145bcc8de54b4acc378ce25cacd88b5698640c1ae7e0ad"
+    }
+  ]
+}
