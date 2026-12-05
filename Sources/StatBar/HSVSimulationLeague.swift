@@ -15,8 +15,7 @@ enum HSVSimLeague: String, CaseIterable, Codable, Sendable, Identifiable, Hashab
     var comparisonRanks: [Int] { self == .men ? [16, 17, 18] : [13, 14] }
     var boundary: Int { comparisonRanks[0] }
     var priorityDescription: String {
-        self == .men ? "Priorität: größter Δ16, danach Δ17/Δ18, erst danach Punkterang." :
-            "Priorität: größter Δ13 zum ersten Abstiegsplatz, danach Δ14, erst danach Punkterang. Kein Relegationsplatz bei den Frauen."
+        "Priorität: " + HSVFanMath.policy(goal: .safety, boundary: boundary, teamCount: teamCount) + "."
     }
     func involves(_ fixture: HSVFixture) -> Bool {
         OpenLigaIdentity.same(fixture.home, hsvName) || OpenLigaIdentity.same(fixture.away, hsvName)
@@ -31,7 +30,10 @@ struct HSVSimProjection: Equatable, Sendable, Identifiable {
     let worstRank: Int
     var id: String { label }
     var primaryGap: Int { gaps[0] }
-    var priority: [Int] { gaps + [-bestRank, -worstRank] }
+    var priority: [Int] {
+        HSVFanMath.priority21(gap: gaps[0], best: bestRank, worst: worstRank, points: hsvPoints,
+            lower: Array(gaps.dropFirst()), climb: false)
+    }
     var rankText: String { bestRank == worstRank ? "\(bestRank)" : "\(bestRank)–\(worstRank)" }
     func gap(at rank: Int) -> Int? { league.comparisonRanks.firstIndex(of: rank).map { gaps[$0] } }
     // Compatibility for existing men's simulator tests, never a fabricated women's Δ16.

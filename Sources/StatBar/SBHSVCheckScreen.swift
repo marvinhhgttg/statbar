@@ -146,7 +146,7 @@ private struct SBHSVNowPane: View {
                 Text("Nach oben").tag(HSVFanGoal.climb)
             }.pickerStyle(.segmented).frame(maxWidth: 340)
         }
-        Text(SBHSVUnifiedLiveLogic.policy(goal: center.settings.goal(.men), boundary: center.rank(data)))
+        Text(SBHSVUnifiedLiveLogic.policy(goal: center.settings.goal(.men), boundary: center.rank(data), teamCount: data.table.count))
             .sbFont(13).foregroundStyle(.secondary)
         if let round {
             HStack {
@@ -290,6 +290,7 @@ private struct SBHSVNowGameRow: View {
                             Text("HSV \(metric.points)")
                             Text("Δ\(evaluation.boundary) \(HSVFanMath.signed(metric.gap))")
                             Text("Rang \(metric.rankText)")
+                            Text(HSVFanMath.lowerText(metric, boundary: evaluation.boundary))
                         }.sbFont(12).monospacedDigit().padding(6)
                             .background(tone.color.opacity(selected ? 0.18 : 0.06), in: RoundedRectangle(cornerRadius: 5))
                             .overlay(RoundedRectangle(cornerRadius: 5).stroke(selected ? tone.color : Color.clear, lineWidth: 1))

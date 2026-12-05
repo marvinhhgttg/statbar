@@ -160,7 +160,7 @@ final class HSVSimulationTests: XCTestCase {
     }
     func testIndependentBruteForceBenchmark() throws {
         let result = try HSVSimEngine.optimize(makeContext(), locks: [:])
-        XCTAssertEqual(result.projection.priority, [6, 6, 7, -10, -12])
+        XCTAssertEqual(result.projection.priority, [6, -10, -12, 21, 6, 7])
         XCTAssertEqual(result.equivalents, 81)
     }
     func testEarlierIncompleteFutureRoundWithoutHSVIsNotSkipped() {

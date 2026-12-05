@@ -1,0 +1,107 @@
+{
+  "snapshot": "StatBar Build 21 lower-table tie-breaks",
+  "created_utc": "2026-12-05T15:52:17.070922+00:00",
+  "branch": "snapshot/build21-hsv-abstiegskampf-20261205",
+  "base_branch": "snapshot/build20-r1-hsv-bewertung-einheitlich-20261205",
+  "base_commit": "b607306dbcc2372fde3aa416d1b2c6eeab3baedd",
+  "installed": false,
+  "visual_test_passed": false,
+  "files": [
+    {
+      "path": "NativeWidgets/Host-Info.plist",
+      "sha256": "39d83e4099e408197944c32f3ef323ce7fa7ae224458bec0506ade2aff046c31"
+    },
+    {
+      "path": "NativeWidgets/Widget-Info.plist",
+      "sha256": "8a9e9427a9b8b0b58659dd8eb1360908d9d9ab22a9f5bbfa77f84087cf63caee"
+    },
+    {
+      "path": "NativeWidgets/hsv-lower-gap-build21-result.json",
+      "sha256": "1a1ff58a5b57ba72cde5b9a0922cbcc77a63e10d5a74878dcd39435a758df9a8"
+    },
+    {
+      "path": "Sources/StatBar/HSVFanModels.swift",
+      "sha256": "68adbd3b15043ff007eccb95bcd134a6276ab87548843bb39f852138156d3020"
+    },
+    {
+      "path": "Sources/StatBar/HSVFanViews.swift",
+      "sha256": "c9221f2b98e4f5fe8b33fd31d70d1cbd05397d7b61576a9bcdaff2d8e2b5a0db"
+    },
+    {
+      "path": "Sources/StatBar/HSVSimulationLeague.swift",
+      "sha256": "1ac9f32c3170db2262a4d401b38d64d79e8d2c90bd68bda1eed6fe5b0ee1e631"
+    },
+    {
+      "path": "Sources/StatBar/SBHSVCheckScreen.swift",
+      "sha256": "b17f04c1161f1b69f35fb96adc83f160c93d0059dfbb5f1ba482c0ca2ad695e5"
+    },
+    {
+      "path": "Sources/StatBar/SBHSVWorkspaceLogic.swift",
+      "sha256": "9e8496fc6ffe665686e1f4541e4e5ba05e703e7911406edfbbfc1187eaeacb80"
+    },
+    {
+      "path": "Sources/StatBar/SBHSVWorkspaceView.swift",
+      "sha256": "21a595858ddba4e02c935bffc058b906df8c474eb8a644a84da25c28ecf42dc1"
+    },
+    {
+      "path": "Tests/StatBarTests/HSVSimulationLeagueTests.swift",
+      "sha256": "fbb4d30b04fe73de1e9101217ab35e1b579563c924827810c0da647f526e000c"
+    },
+    {
+      "path": "Tests/StatBarTests/HSVSimulationTests.swift",
+      "sha256": "756037c9d64e32739a0115aa3b0309248cadf1f6f753df246224a3b350cec1e7"
+    },
+    {
+      "path": "Tests/StatBarTests/SBHSVWorkspaceTests.swift",
+      "sha256": "a69c33e949a6070b59417caea6a2be5044a61b1d06765c57d87650f50b28c343"
+    },
+    {
+      "path": "WidgetPackage/Core/Package.swift",
+      "sha256": "f80fd4432cbf278419c77df29ba6a7625b8cf0ac61723d608a923f304512eece"
+    },
+    {
+      "path": "WidgetPackage/Core/Sources/Client.swift",
+      "sha256": "0d89acecfa9094aa3ea93dbd3cc3a7ea56d1db64222d0251beef1ea1f011deb4"
+    },
+    {
+      "path": "WidgetPackage/Core/Sources/Links.swift",
+      "sha256": "b1d3049ead27b206ea7f0f8b68e628c9c4de0aec6ac22068a907b1f557d16369"
+    },
+    {
+      "path": "WidgetPackage/Core/Sources/Models.swift",
+      "sha256": "085f11c74eb0dbad60706df1e0b18dc0bc4d87dc53139a6bb01b96ab298115e8"
+    },
+    {
+      "path": "WidgetPackage/Core/Tests/WidgetCoreTests.swift",
+      "sha256": "aba60cf42e71e71c8dca525a6d4a199bba8839d1cb3af4ed8bc1bd313b36e3b5"
+    },
+    {
+      "path": "WidgetPackage/Host/SBMacWidgetLinks.swift",
+      "sha256": "cac6e88081ea9b139735199c2da0c00334e3ac328ae52817402b000ddaa22f74"
+    },
+    {
+      "path": "WidgetPackage/WidgetExtension/Configuration.swift",
+      "sha256": "8e404902c41898bd37c7f9ab595d40099be9bc1732d4ae314637799bf4bdd228"
+    },
+    {
+      "path": "WidgetPackage/WidgetExtension/Providers.swift",
+      "sha256": "67e31328e9ad262787ae672523e59288cdf30c5c734b0f034bce08194e8e2c00"
+    },
+    {
+      "path": "WidgetPackage/WidgetExtension/StatBarWidgets.swift",
+      "sha256": "db8b54af42474844cefc1a5cbad65c67b2811424bbb51c1c9b5e7046bcd2e1f2"
+    },
+    {
+      "path": "WidgetPackage/WidgetExtension/Views.swift",
+      "sha256": "0097b0f287db6627a972cf5380eb217139f87ea480b5556e86a1559479b76cd9"
+    },
+    {
+      "path": "docs/StatBar-Mac-Build21-HSV-Abstiegskampf.md",
+      "sha256": "3c9764d1529ea824f0aa068cb9516eff32ca0f25148f3a4c03f3b29d6fbe1fbb"
+    },
+    {
+      "path": "scripts/build21-hsv-abstiegskampf.py",
+      "sha256": "27d0fb3d51aca1ab69757444564c1841d561135b00ac03e87e0d1a04b0f5dd7c"
+    }
+  ]
+}

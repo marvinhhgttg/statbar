@@ -143,6 +143,7 @@ private struct HSVFanLeagueCard: View {
             .background(Theme.accent.opacity(0.07 * surfaceOpacity), in: RoundedRectangle(cornerRadius: 11))
     }
     @ViewBuilder private func competition(_ data: HSVFanData) -> some View {
+        Text(HSVFanMath.policy(goal: center.settings.goal(league), boundary: center.rank(data), teamCount: data.table.count)).modifier(HSVFanReadableFont(13)).foregroundStyle(.secondary)
         Text("Ziel: \(center.settings.goal(league).title) · Vergleich mit Platz \(center.rank(data))").modifier(HSVFanReadableFont(14)).foregroundStyle(.secondary)
         if center.calculating { ProgressView("Punktevarianten berechnen …").controlSize(.small) }
         if center.fresh(league) {
@@ -157,7 +158,7 @@ private struct HSVFanLeagueCard: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(wish.explanation)
                         Text("Einzelbetrachtung · nicht zu einem gemeinsamen Optimum addieren.").foregroundStyle(.secondary)
-                        ForEach(wish.variants) { variant in Text("\(variant.outcome.label): HSV \(variant.metric.points) Pkt. · Δ\(center.rank(data)) \(HSVFanMath.signed(variant.metric.gap)) · Punkterang \(variant.metric.rankText)") }
+                        ForEach(wish.variants) { variant in Text("\(variant.outcome.label): HSV \(variant.metric.points) Pkt. · Δ\(center.rank(data)) \(HSVFanMath.signed(variant.metric.gap)) · Punkterang \(variant.metric.rankText) · " + HSVFanMath.lowerText(variant.metric, boundary: center.rank(data))) }
                         if let outcome = data.defaults[wish.id], let current = wish.variants.first(where: { $0.outcome == outcome }) {
                             Text("Bleibt der gemeldete Ausgang so: Δ\(center.rank(data)) \(HSVFanMath.signed(current.metric.gap)). Live-Status unbestätigt.")
                         }
@@ -173,7 +174,7 @@ private struct HSVFanLeagueCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     if let result = center.joint[league] {
                         Text("Spieltag \(result.round): \(result.count) Kombinationen, \(result.equivalents) gleichwertige Optima.")
-                        Text("Δ\(center.rank(data)) von \(result.lowGap) bis \(result.highGap). Ein günstiges Paket: HSV \(result.best.points) Punkte, Punkterang \(result.best.rankText).")
+                        Text("Δ\(center.rank(data)) von \(result.lowGap) bis \(result.highGap). Ein günstiges Paket: HSV \(result.best.points) Punkte, Punkterang \(result.best.rankText). " + HSVFanMath.lowerText(result.best, boundary: center.rank(data)))
                         ForEach(data.fixtures.filter { result.choices[$0.id] != nil }) { game in Text("\(game.home) – \(game.away): \(result.choices[game.id]?.label ?? "–")") }
                         Text("Ein gemeinsames Optimum, keine Prognose. Tordifferenz und spätere Runden nicht simuliert.").foregroundStyle(.secondary)
                     } else { Text(center.jointErrors[league] ?? "Noch keine vollständige Berechnung verfügbar.") }

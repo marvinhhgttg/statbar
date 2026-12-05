@@ -30,7 +30,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>20</string>
+	<string>21</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>LSUIElement</key>
@@ -38,7 +38,7 @@
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 StatBar. All rights reserved.</string>
 	<key>StatBarBuiltAt</key>
-	<string>2026-12-05T15:10:13.260063+00:00</string>
+	<string>2026-12-05T15:51:21.316345+00:00</string>
 	<key>StatBarCompactHSVCheck</key>
 	<string>v1</string>
 	<key>StatBarHSVCheckWidget</key>
@@ -48,6 +48,8 @@
 	<key>StatBarHSVGalleryCompatibility</key>
 	<string>v1</string>
 	<key>StatBarHSVLiveWishComparison</key>
+	<string>v1</string>
+	<key>StatBarHSVLowerGapRanking</key>
 	<string>v1</string>
 	<key>StatBarHSVObserverIsolationFix</key>
 	<string>v1</string>
@@ -70,7 +72,7 @@
 	<key>StatBarSharedWidgetIntentsPatch</key>
 	<string>shared-config-v1</string>
 	<key>StatBarSourceFingerprint</key>
-	<string>25a73d1239ede96fd9cab88520be746e2333f007163e1ce287c96f1d95219f84</string>
+	<string>b49a5064aa0035d0b5b8f6ba930f1fb9177b6fef2186f0a067ceffcc8dc1fcc5</string>
 	<key>StatBarStaticDiagnostic</key>
 	<string>v1</string>
 	<key>StatBarWindowChromeAndPinFix</key>

@@ -100,6 +100,7 @@ struct HSVFanMetric: Equatable, Sendable {
     let best: Int
     let worst: Int
     let gap: Int
+    var lowerGaps: [Int] = []
     var rankText: String { best == worst ? "\(best)" : "\(best)–\(worst)" }
 }
 struct HSVFanVariant: Identifiable, Sendable {
@@ -146,6 +147,43 @@ struct HSVFanReview: Codable, Identifiable {
     let text: String
 }
 enum HSVFanMath {
+    // Build 21: identical pure ranking functions in app and widget targets.
+    static func priority21(gap: Int, best: Int, worst: Int, points: Int, lower: [Int], climb: Bool) -> [Int] {
+        (climb ? [-best, -worst, gap, points] : [gap, -best, -worst, points]) + lower
+    }
+    static func reason21(value: [Int], best: [Int], rows: [[Int]], boundary: Int, climb: Bool) -> String {
+        guard value.count >= 4, best.count == value.count, rows.allSatisfy({ $0.count == value.count }) else { return "Vergleichsgrundlage unvollständig" }
+        if rows.allSatisfy({ $0 == value }) { return "Alle Ausgänge auf aktueller Live-Basis gleichwertig" }
+        let favorable = value == best
+        let index = favorable ? best.indices.first(where: { i in rows.contains { $0[i] != best[i] } })
+            : best.indices.first(where: { value[$0] != best[$0] })
+        guard let index else { return "Günstig auf aktueller Live-Basis" }
+        if index >= 4 {
+            let rank = boundary + index - 3
+            return (favorable ? "Günstig · Abstand zu Platz \(rank)" : "Abstand zu Platz \(rank): \(best[index] - value[index]) Pkt. weniger als bestmöglich")
+                + " · Abstand zu Platz \(boundary) unverändert"
+        }
+        let gapIndex = climb ? 2 : 0
+        if index == gapIndex {
+            return favorable ? "Günstig · größter Abstand zu Platz \(boundary)" : "Abstand zu Platz \(boundary): \(best[index] - value[index]) Pkt. weniger als bestmöglich"
+        }
+        if index == 3 { return favorable ? "Günstig · HSV-Punkte" : "HSV-Punkte \(value[3]) statt \(best[3])" }
+        let rankIndex = climb ? 0 : 1
+        func rank(_ keys: [Int]) -> String {
+            let first = -keys[rankIndex], last = -keys[rankIndex + 1]
+            return first == last ? String(first) : "\(first)–\(last)"
+        }
+        return favorable ? "Günstig · Punkterang" : "Punkterang \(rank(value)) statt \(rank(best))"
+    }
+    static func policy(goal: HSVFanGoal, boundary: Int, teamCount: Int) -> String {
+        let main = goal == .safety ? "Abstand zu Platz \(boundary) → Punkterang → HSV-Punkte" : "Punkterang → Abstand zu Platz \(boundary) → HSV-Punkte"
+        guard boundary < teamCount else { return main }
+        return main + " → Abstand " + ((boundary + 1)...teamCount).map(String.init).joined(separator: "/")
+    }
+    static func lowerText(_ value: HSVFanMetric, boundary: Int) -> String {
+        value.lowerGaps.enumerated().map { "Δ\(boundary + $0.offset + 1) \(signed($0.element))" }.joined(separator: " · ")
+    }
+
     static func hideResults(enabled: Bool, spoiler: Bool) -> Bool { enabled && spoiler }
     static func signed(_ value: Int) -> String { value > 0 ? "+\(value)" : String(value) }
     static func metric(points: [Int], hsv: Int, boundary: Int) throws -> HSVFanMetric {
@@ -154,10 +192,12 @@ enum HSVFanMath {
         }
         let ours = points[hsv], sorted = points.sorted(by: >)
         return HSVFanMetric(points: ours, best: 1 + points.filter { $0 > ours }.count,
-            worst: points.filter { $0 >= ours }.count, gap: ours - sorted[boundary - 1])
+            worst: points.filter { $0 >= ours }.count, gap: ours - sorted[boundary - 1],
+            lowerGaps: sorted.dropFirst(boundary).map { ours - $0 })
     }
     static func priority(_ value: HSVFanMetric, goal: HSVFanGoal) -> [Int] {
-        goal == .safety ? [value.gap, -value.best, -value.worst, value.points] : [-value.best, -value.worst, value.gap, value.points]
+        priority21(gap: value.gap, best: value.best, worst: value.worst, points: value.points,
+            lower: value.lowerGaps, climb: goal == .climb)
     }
     static func index(_ name: String, table: [HSVTableTeam]) -> Int? { table.firstIndex { OpenLigaIdentity.same($0.name, name) } }
     static func apply(_ outcome: HSVSimOutcome, fixture: HSVFixture, table: [HSVTableTeam], points: inout [Int], sign: Int = 1) throws {
@@ -185,9 +225,18 @@ enum HSVFanMath {
             let best = variants.max { HSVAnalysisMath.better(priority($1.metric, goal: goal), than: priority($0.metric, goal: goal)) }!
             let preferred = variants.filter { priority($0.metric, goal: goal) == priority(best.metric, goal: goal) }.map(\.outcome)
             let gaps = variants.map { $0.metric.gap }, ranks = variants.map { $0.metric.best }, worst = variants.map { $0.metric.worst }
-            let influence = (gaps.max()! - gaps.min()!) * 10 + ranks.max()! - ranks.min()! + worst.max()! - worst.min()!
+            let lowerInfluence = variants.first!.metric.lowerGaps.indices.reduce(0) { total, i in
+                let values = variants.map { $0.metric.lowerGaps[i] }
+                return total + values.max()! - values.min()!
+            }
+            let mainInfluence = (gaps.max()! - gaps.min()!) * 10 + ranks.max()! - ranks.min()! + worst.max()! - worst.min()!
+            let influence = mainInfluence * 100 + lowerInfluence
+            let lowerExplanation = variants.first!.metric.lowerGaps.indices.map { i -> String in
+                let values = variants.map { $0.metric.lowerGaps[i] }
+                return "Δ\(boundary + i + 1): \(values.min()!) bis \(values.max()!)"
+            }.joined(separator: "; ")
             let explanation = preferred.count == 3 ? "Kein Unterschied nach dem gewählten Punkte-Ziel; Tordifferenz wird nicht vorhergesagt." : "\(goal.title): je nach Ausgang Δ\(boundary) von \(gaps.min()!) bis \(gaps.max()!), Punkterang \(ranks.min()!) bis \(worst.max()!). Alle anderen Stände bleiben unverändert."
-            return HSVFanWish(fixture: game, variants: variants, preferred: preferred, explanation: explanation, influence: influence)
+            return HSVFanWish(fixture: game, variants: variants, preferred: preferred, explanation: explanation + (lowerExplanation.isEmpty ? "" : " Nachrangig: " + lowerExplanation + "."), influence: influence)
         }.sorted { $0.influence == $1.influence ? ($0.fixture.kickoff ?? .distantFuture) < ($1.fixture.kickoff ?? .distantFuture) : $0.influence > $1.influence }
     }
     static func joint(_ data: HSVFanData, round: Int, boundary: Int, goal: HSVFanGoal, now: Date) throws -> HSVFanJoint {

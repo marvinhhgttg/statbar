@@ -55,7 +55,7 @@ struct SBHSVOutcomeWorkspace: View {
         VStack(alignment: .leading, spacing: 2) {
             Text("1 Heim · X Remis · 2 Auswärts | Farbige Werte: Live-Basis, HSV-Punkte / Δ\(boundary)")
             Text("Live-Einzelbewertung wie im Spieltagscheck: Grün günstig · Grau gleichwertig · Orange Nebenziel · Rot Hauptziel. Blau: Wunsch · Unterstrichen: gemeldet.")
-            Text(SBHSVUnifiedLiveLogic.policy(goal: goal, boundary: boundary))
+            Text(SBHSVUnifiedLiveLogic.policy(goal: goal, boundary: boundary, teamCount: data.table.count))
             Text("Gemeinsamer Stand: " + min(data.tableAt, data.gamesAt).formatted(date: .omitted, time: .standard))
             Text("* Gemeldete Zwischenstände; laufender Status unbestätigt. Wunsch = aktuelles, neu berechnetes Bestfallpaket.")
         }.sbFont(14).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -118,6 +118,9 @@ struct SBHSVOutcomeWorkspace: View {
                     .sbFont(14, weight: .semibold).foregroundStyle(evaluation.selectedTone?.color ?? .secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .help(evaluation.reason(outcome) + " · Alle anderen gemeldeten Stände unverändert. Endstand-Alternativen sind keine historische Tabelle.")
+                if !evaluation.neutral && evaluation.metrics.allSatisfy({ Array(HSVFanMath.priority($0, goal: goal).prefix(4)) == Array(HSVFanMath.priority(evaluation.best, goal: goal).prefix(4)) }) {
+                    Text(evaluation.reason(outcome)).sbFont(12).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
             } else {
                 Text("Live-Basis: " + evaluation.badge).sbFont(14).foregroundStyle(.secondary)
             }
@@ -144,7 +147,7 @@ struct SBHSVOutcomeWorkspace: View {
         let selected = outcome == reason.chosen
         let isLive = evaluation.selected == outcome
         let description = "Live-Basis: " + SBMatchdayLogic.outcome(reason.fixture, outcome)
-            + " · " + SBHSVUnifiedLiveLogic.caption(tone) + ": HSV \(metric.points), Δ\(boundary) \(HSVFanMath.signed(metric.gap)), Punkterang \(metric.rankText). "
+            + " · " + SBHSVUnifiedLiveLogic.caption(tone) + ": HSV \(metric.points), Δ\(boundary) \(HSVFanMath.signed(metric.gap)), Punkterang \(metric.rankText). " + HSVFanMath.lowerText(metric, boundary: boundary) + ". "
             + "Alle anderen gemeldeten Stände bleiben unverändert. " + (selected ? "Blauer Rahmen: Wunschpaket. " : "")
             + (isLive ? "Unterstrichen: gemeldeter Ausgang." : "")
         return HStack(spacing: 4) {
@@ -162,7 +165,7 @@ struct SBHSVOutcomeWorkspace: View {
         VStack(alignment: .leading, spacing: 3) {
             Text("Zusatzrechnung innerhalb des Wunschpakets – nicht die farbige Live-Einzelbewertung").fontWeight(.semibold)
             ForEach(reason.alternatives) { item in
-                Text("\(SBMatchdayLogic.outcome(reason.fixture, item.outcome)): HSV \(item.metric.points) Pkt. · Δ\(boundary) \(HSVFanMath.signed(item.metric.gap)) · Rang \(item.metric.rankText)")
+                Text("\(SBMatchdayLogic.outcome(reason.fixture, item.outcome)): HSV \(item.metric.points) Pkt. · Δ\(boundary) \(HSVFanMath.signed(item.metric.gap)) · Rang \(item.metric.rankText) · " + HSVFanMath.lowerText(item.metric, boundary: boundary))
             }
             Text("Nur diese Partie verändert; Rest des Pakets unverändert. Keine Ergebnisprognose.").foregroundStyle(.secondary)
         }.sbFont(14).fixedSize(horizontal: false, vertical: true).padding(.top, 3)

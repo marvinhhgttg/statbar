@@ -100,11 +100,14 @@ final class HSVSimulationLeagueTests: XCTestCase {
         var selected = choices(.draw); selected.removeValue(forKey: 0)
         XCTAssertThrowsError(try HSVSimEngine.evaluate(context(), choices: selected))
     }
-    func testMensLegacyProjectionPriorityUnchanged() throws {
+    func testMensProjectionNumbersStayStableWithExplicitBuild21Priority() throws {
         let points = Array((10...27).reversed())
         let legacy = try HSVRestMath.simulationProjection(points, hsv: 12, label: "x")
         let current = try HSVSimRules.projection(points, hsv: 12, label: "x", league: .men)
-        XCTAssertEqual(legacy.priority, current.priority)
+        XCTAssertEqual(legacy.hsvPoints, current.hsvPoints)
+        XCTAssertEqual(legacy.gap16, current.gap16); XCTAssertEqual(legacy.gap17, current.gap17); XCTAssertEqual(legacy.gap18, current.gap18)
+        XCTAssertEqual(legacy.bestRank, current.bestRank); XCTAssertEqual(legacy.worstRank, current.worstRank)
+        XCTAssertEqual(current.priority, [legacy.gap16, -legacy.bestRank, -legacy.worstRank, legacy.hsvPoints, legacy.gap17, legacy.gap18])
     }
     func testWomenCannotExceedSeasonLength() {
         let oversized = table.map { HSVTableTeam(name: $0.name, points: $0.points, played: 27, goalDifference: $0.goalDifference, rank: $0.rank) }

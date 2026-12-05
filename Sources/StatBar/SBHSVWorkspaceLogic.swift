@@ -131,19 +131,8 @@ struct SBHSVUnifiedLiveEvaluation: Sendable {
     var selectedTone: SBHSVCheckTone? { selected.map { tone($0) } }
     var badge: String { selectedTone.map { SBHSVUnifiedLiveLogic.caption($0) } ?? (neutral ? "Gleichwertig" : "Ausstehend") }
     func reason(_ outcome: HSVSimOutcome) -> String {
-        let value = metric(outcome)
-        if neutral { return "Alle Ausgänge auf aktueller Live-Basis gleichwertig" }
-        if HSVFanMath.priority(value, goal: goal) == HSVFanMath.priority(best, goal: goal) {
-            return "Günstig auf aktueller Live-Basis"
-        }
-        if goal == .safety && value.gap != best.gap {
-            return "Abstand zu Platz \(boundary): \(best.gap - value.gap) Pkt. weniger als bestmöglich"
-        }
-        if value.best != best.best || value.worst != best.worst {
-            return "Punkterang \(value.rankText) statt \(best.rankText)"
-        }
-        if value.gap != best.gap { return "Abstand zu Platz \(boundary): \(best.gap - value.gap) Pkt. weniger als bestmöglich" }
-        return "HSV-Punkte \(value.points) statt \(best.points)"
+        HSVFanMath.reason21(value: HSVFanMath.priority(metric(outcome), goal: goal), best: HSVFanMath.priority(best, goal: goal),
+            rows: metrics.map { HSVFanMath.priority($0, goal: goal) }, boundary: boundary, climb: goal == .climb)
     }
 }
 enum SBHSVUnifiedLiveLogic {
@@ -155,9 +144,8 @@ enum SBHSVUnifiedLiveLogic {
         case .negative: return "Hauptziel schlechter"
         }
     }
-    static func policy(goal: HSVFanGoal, boundary: Int) -> String {
-        goal == .safety ? "Abstand zu Platz \(boundary) → Punkterang → HSV-Punkte"
-            : "Punkterang → Abstand zu Platz \(boundary) → HSV-Punkte"
+    static func policy(goal: HSVFanGoal, boundary: Int, teamCount: Int = 18) -> String {
+        HSVFanMath.policy(goal: goal, boundary: boundary, teamCount: teamCount)
     }
     static func evaluate(_ data: HSVFanData, game: HSVFixture, now: Date,
                          boundary: Int, goal: HSVFanGoal) throws -> SBHSVUnifiedLiveEvaluation {
