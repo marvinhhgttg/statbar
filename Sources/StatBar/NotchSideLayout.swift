@@ -30,3 +30,22 @@ enum NotchSideLayout {
         return NotchSideFrames(left: left, right: right)
     }
 }
+
+
+extension NotchSideLayout {
+    /// A decorative, click-through bridge; content frames remain inside their safe areas.
+    /// Keep a one-physical-pixel overlap at both joins to prevent compositor seams.
+    static func connectorFrame(for frames: NotchSideFrames, backingScale: CGFloat) -> CGRect? {
+        let values = [frames.left.minX, frames.left.minY, frames.left.width, frames.left.height,
+                      frames.right.minX, frames.right.minY, frames.right.width, frames.right.height,
+                      frames.left.maxX, frames.right.minX, backingScale]
+        guard values.allSatisfy({ $0.isFinite }), backingScale > 0,
+              frames.left.width > 0, frames.right.width > 0, frames.left.height > 0,
+              frames.left.minY == frames.right.minY, frames.left.height == frames.right.height,
+              frames.left.maxX < frames.right.minX else { return nil }
+        let overlap = min(1 / backingScale, min(frames.left.width, frames.right.width) / 2)
+        return CGRect(x: frames.left.maxX - overlap, y: frames.left.minY,
+                      width: frames.right.minX - frames.left.maxX + 2 * overlap,
+                      height: frames.left.height)
+    }
+}

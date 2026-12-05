@@ -252,11 +252,11 @@ struct NotchPreferencesView: View {
                 Slider(value: $board.config.notchWidth, in: 80...180, step: 2)
             }
             HStack {
-                Text("Abstand zur Kamera: \(Int(board.config.notchGap)) pt").frame(width: 185, alignment: .leading)
+                Text("Inhaltsabstand: \(Int(board.config.notchGap)) pt").frame(width: 185, alignment: .leading)
                 Slider(value: $board.config.notchGap, in: 0...24, step: 1)
             }
             Button("Markierte Vorschau für 10 Sekunden") { NotchScoreController.shared.showPreview() }
-            Text("Vorschau zeigt keine echten Spielstände. Auf Macs ohne erkannte Kamera-Notch bleibt sie unsichtbar. Keine Fläche unter der Kamera; kein reservierter Menüleistenplatz.")
+            Text("Vorschau zeigt keine echten Spielstände. Auf Macs ohne erkannte Kamera-Notch bleibt sie unsichtbar. Der schwarze Hintergrund verbindet beide Seiten innerhalb des oberen Notch-/Menüleistenbands. Der Inhaltsabstand verschiebt nur Wappen, Text und Zahlen; diese bleiben außerhalb des Kamerabereichs. Kein reservierter Menüleistenplatz.")
                 .sbFont(16).foregroundStyle(.secondary)
             Divider()
             Picker("Wechselintervall", selection: $board.config.rotationSeconds) {

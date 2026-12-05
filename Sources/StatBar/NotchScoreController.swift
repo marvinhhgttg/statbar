@@ -5,12 +5,16 @@ import Combine
 private final class NotchSidePanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
+    // Frames are validated against the physical screen band before presentation.
+    // Do not let AppKit move the decorative bridge away from the camera cutout.
+    nonisolated override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
 @MainActor
 final class NotchScoreController {
     static let shared = NotchScoreController()
     private var panels: [NSPanel] = []
+    private var connector: NSPanel?
     private var sourceMatch: Match?
     private var renderedMatch: Match?
     var displayedMatch: Match? { renderedMatch }
@@ -74,9 +78,10 @@ final class NotchScoreController {
     }
     func owns(window: NSWindow?) -> Bool {
         guard let window else { return false }
-        return panels.contains { $0 === window }
+        return panels.contains { $0 === window } || connector === window
     }
     private func hide() {
+        connector?.orderOut(nil)
         panels.forEach { $0.orderOut(nil) }
         onHide?()
     }
@@ -85,7 +90,7 @@ final class NotchScoreController {
         previewUntil = .distantPast
         refresh()
     }
-    private func makePanel() -> NSPanel {
+    private static func makePanel() -> NSPanel {
         let panel = NotchSidePanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -99,6 +104,16 @@ final class NotchScoreController {
         panel.level = .statusBar
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
         panel.appearance = NSAppearance(named: .darkAqua)
+        return panel
+    }
+    static func makeConnectorPanel() -> NSPanel {
+        let panel = makePanel()
+        panel.isOpaque = true
+        panel.backgroundColor = .black
+        panel.ignoresMouseEvents = true
+        let content = NSView(frame: .zero)
+        content.setAccessibilityElement(false)
+        panel.contentView = content
         return panel
     }
     private func refresh() {
@@ -121,11 +136,13 @@ final class NotchScoreController {
               let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 && $0.auxiliaryTopLeftArea != nil && $0.auxiliaryTopRightArea != nil }),
               let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea,
               let frames = NotchSideLayout.frames(screen: screen.frame, leftArea: left, rightArea: right,
-                topInset: screen.safeAreaInsets.top, preferredWidth: CGFloat(min(180, max(80, config.notchWidth))), gap: CGFloat(min(24, max(0, config.notchGap)))) else {
+                topInset: screen.safeAreaInsets.top, preferredWidth: CGFloat(min(180, max(80, config.notchWidth))), gap: CGFloat(min(24, max(0, config.notchGap)))),
+              let connectorFrame = NotchSideLayout.connectorFrame(for: frames, backingScale: screen.backingScaleFactor) else {
             hide()
             return
         }
-        if panels.isEmpty { panels = [makePanel(), makePanel()] }
+        if panels.isEmpty { panels = [Self.makePanel(), Self.makePanel()] }
+        if connector == nil { connector = Self.makeConnectorPanel() }
         if renderedMatch != sourceMatch || renderedConfig != config || renderedPreview != isPreview || renderedWingHeight != frames.left.height || renderedWingWidth != frames.left.width || panels[0].contentView == nil {
             renderedMatch = sourceMatch
             renderedConfig = config
@@ -151,6 +168,10 @@ final class NotchScoreController {
         for (panel, frame) in zip(panels, [frames.left, frames.right]) {
             panel.setFrame(frame, display: true)
             if !panel.isVisible { panel.orderFrontRegardless() }
+        }
+        if let connector {
+            connector.setFrame(connectorFrame, display: true)
+            if !connector.isVisible { connector.order(.below, relativeTo: panels[0].windowNumber) }
         }
     }
     static func shortCode(_ name: String) -> String {

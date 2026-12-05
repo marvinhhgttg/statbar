@@ -1,0 +1,44 @@
+{
+  "snapshot": "StatBar macOS Build 16 joined notch background",
+  "created_utc": "2026-12-05T14:01:48.144620+00:00",
+  "branch": "snapshot/build16-notch-anschluss-20261205",
+  "base_branch": "snapshot/build15-fensterkontrast-20261205",
+  "base_commit": "b9bd3a8c256502412131ea533e36ece4f483c35e",
+  "installed_by_this_helper": false,
+  "visual_test_passed": false,
+  "widget_or_ios_sources_modified": false,
+  "files": [
+    {
+      "path": "NativeWidgets/Host-Info.plist",
+      "sha256": "50ba4ce7db9bb050dbbe1ae43332466deb5b8c6d429acb64cd8fde7c7bcbcc8c"
+    },
+    {
+      "path": "NativeWidgets/Widget-Info.plist",
+      "sha256": "51d03d2553a033da2a7454a4b6cf7d91384400b1f6328fbf2a4baf5ef4714268"
+    },
+    {
+      "path": "NativeWidgets/notch-join-build16-result.json",
+      "sha256": "c8dcdf5bff8814700f64e7958dce30eec0e6878ad0231fb7fcb921917b9a12d2"
+    },
+    {
+      "path": "Sources/StatBar/MatchBoardViews.swift",
+      "sha256": "7499d314fcd66d4be2008782ebbbd792c25c8606a49d4ddc124b1d82ba8cc837"
+    },
+    {
+      "path": "Sources/StatBar/NotchScoreController.swift",
+      "sha256": "01e90547d15c8c4e9fc4711ba25b5886ce5a7258d66a38cc883c59f77e90cdb6"
+    },
+    {
+      "path": "Sources/StatBar/NotchSideLayout.swift",
+      "sha256": "b9ef5a18bfbb5bd664e50a8f90a939de728c35e940d844e1156f2c494b8b163f"
+    },
+    {
+      "path": "Tests/StatBarTests/NotchSideLayoutTests.swift",
+      "sha256": "ede56e064849c96ed75fbe5c448dd1a535990b061d8b48aea3e645a3afa58663"
+    },
+    {
+      "path": "docs/StatBar-Mac-Build16-Notch-Anschluss.md",
+      "sha256": "e6df9c6b951bda64f55205fc75870fa1a7795738f615b35b83f2687b1fd51291"
+    }
+  ]
+}
