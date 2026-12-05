@@ -53,8 +53,10 @@ struct SBHSVOutcomeWorkspace: View {
     }
     private var legend: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("1 Heim · X Remis · 2 Auswärts | Werte: HSV-Punkte / Δ\(boundary)")
-            Text("Grün günstig · Orange Nebenziel schlechter · Rot Hauptziel schlechter · Blau: Wunsch · Unterstrichen: Live*")
+            Text("1 Heim · X Remis · 2 Auswärts | Farbige Werte: Live-Basis, HSV-Punkte / Δ\(boundary)")
+            Text("Live-Einzelbewertung wie im Spieltagscheck: Grün günstig · Grau gleichwertig · Orange Nebenziel · Rot Hauptziel. Blau: Wunsch · Unterstrichen: gemeldet.")
+            Text(SBHSVUnifiedLiveLogic.policy(goal: goal, boundary: boundary))
+            Text("Gemeinsamer Stand: " + min(data.tableAt, data.gamesAt).formatted(date: .omitted, time: .standard))
             Text("* Gemeldete Zwischenstände; laufender Status unbestätigt. Wunsch = aktuelles, neu berechnetes Bestfallpaket.")
         }.sbFont(14).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
@@ -84,16 +86,12 @@ struct SBHSVOutcomeWorkspace: View {
                             }.buttonStyle(.borderless).help("Vollständige Rechendetails dieser Partie")
                         }
                     }
+                    singleBadge(game)
                     if let reason = proof.reasons.first(where: { $0.id == game.id }) {
                         liveWishBadge(reason)
-                        if reason.neutral {
-                            Text("Für das Ziel gleichwertig · Beispiel: " + SBHSVCompactPresentation.code(reason.chosen))
-                                .sbFont(14).foregroundStyle(.secondary)
-                        } else {
-                            ViewThatFits(in: .horizontal) {
-                                HStack(spacing: 4) { outcomeCells(reason) }
-                                VStack(alignment: .leading, spacing: 4) { outcomeCells(reason) }
-                            }
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 4) { outcomeCells(reason) }
+                            VStack(alignment: .leading, spacing: 4) { outcomeCells(reason) }
                         }
                         if detailID == game.id { details(reason) }
                     }
@@ -104,47 +102,65 @@ struct SBHSVOutcomeWorkspace: View {
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
+    private func liveEvaluation(_ game: HSVFixture) -> SBHSVUnifiedLiveEvaluation? {
+        guard center.settings.enabled, !center.spoiler,
+              center.settings.selection.leagues.contains(data.league),
+              UserPreferencesManager.shared.enabledLeagues.contains(data.league.rawValue),
+              center.fresh(data.league), goal == center.settings.goal(data.league), boundary == center.rank(data),
+              let shared = center.data[data.league], shared.at == data.at, shared.tableAt == data.tableAt,
+              shared.gamesAt == data.gamesAt, shared.table == data.table, shared.defaults == data.defaults else { return nil }
+        return try? SBHSVUnifiedLiveLogic.evaluate(shared, game: game, now: Date(), boundary: boundary, goal: goal)
+    }
+    @ViewBuilder private func singleBadge(_ game: HSVFixture) -> some View {
+        if let evaluation = liveEvaluation(game) {
+            if let outcome = evaluation.selected, let metric = evaluation.current {
+                Text("Live-Basis: \(evaluation.badge) · \(metric.points) / \(HSVFanMath.signed(metric.gap)) · R \(metric.rankText)")
+                    .sbFont(14, weight: .semibold).foregroundStyle(evaluation.selectedTone?.color ?? .secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .help(evaluation.reason(outcome) + " · Alle anderen gemeldeten Stände unverändert. Endstand-Alternativen sind keine historische Tabelle.")
+            } else {
+                Text("Live-Basis: " + evaluation.badge).sbFont(14).foregroundStyle(.secondary)
+            }
+        } else { Text("Live-Einzelbewertung pausiert").sbFont(14).foregroundStyle(.secondary) }
+    }
     private func liveWishBadge(_ reason: SBMatchdayReason) -> some View {
         let reported = data.live ? data.defaults[reason.id] : nil
-        let state = SBHSVLiveWishLogic.relation(reason, reported: reported, best: proof.best, goal: goal)
-        let suffix: String
-        let color: Color
-        switch state {
-        case .pending: suffix = "noch kein zugeordneter Zwischenstand"; color = .secondary
-        case .matches: suffix = "entspricht Wunsch"; color = .green
-        case .equivalent: suffix = "gleich günstig"; color = .green
-        case .secondaryLoss: suffix = "Nebenziel schlechter"; color = .orange
-        case .primaryLoss: suffix = "Hauptziel schlechter"; color = .red
-        case .unavailable: suffix = "Vergleich nicht freigegeben"; color = .secondary
-        }
-        let current = reported.map { SBHSVCompactPresentation.code($0) } ?? "offen"
-        return Text("Live* \(current) · Wunsch \(SBHSVCompactPresentation.code(reason.chosen)) · " + suffix)
-            .sbFont(14, weight: .semibold).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
-            .help("Einzelwirkung bei unverändertem Rest des aktuellen Wunschpakets. Gleichermaßen günstige Ausgänge gelten nicht als schlechter. Kein bestätigter laufender Status.")
+        let code = reported.map { SBHSVCompactPresentation.code($0) } ?? "offen"
+        let match = reported.map { $0 == reason.chosen ? "entspricht Wunsch" : "abweichender Ausgang" } ?? "noch kein zugeordneter Zwischenstand"
+        return Text("Wunschvergleich: Live* \(code) · Wunsch \(SBHSVCompactPresentation.code(reason.chosen)) · " + match)
+            .sbFont(14).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            .help("Separater Abgleich mit dem aktuellen Wunschpaket. Keine zweite farbige HSV-Einzelbewertung.")
     }
     @ViewBuilder private func outcomeCells(_ reason: SBMatchdayReason) -> some View {
-        ForEach(reason.alternatives) { item in outcomeCell(item, reason: reason) }
+        if let evaluation = liveEvaluation(reason.fixture) {
+            ForEach(HSVSimOutcome.allCases, id: \.rawValue) { outcome in
+                outcomeCell(outcome, reason: reason, evaluation: evaluation)
+            }
+        } else { Text("Keine freigegebene Live-Einzelbewertung").sbFont(14).foregroundStyle(.secondary) }
     }
-    private func outcomeCell(_ item: SBOutcomeComparison, reason: SBMatchdayReason) -> some View {
-        let tone = SBHSVWorkspaceLogic.tone(item.metric, best: proof.best, goal: goal, neutral: reason.neutral)
-        let selected = item.outcome == reason.chosen
-        let isLive = data.live && data.defaults[reason.id] == item.outcome
-        let description = SBMatchdayLogic.outcome(reason.fixture, item.outcome)
-            + ": HSV \(item.metric.points) Punkte, Abstand zu Platz \(boundary) \(HSVFanMath.signed(item.metric.gap)), Punkterang \(item.metric.rankText). "
-            + (selected ? "Im Tabellenbeispiel. " : "") + "Nur diese Partie verändert; Rest des Pakets unverändert."
+    private func outcomeCell(_ outcome: HSVSimOutcome, reason: SBMatchdayReason, evaluation: SBHSVUnifiedLiveEvaluation) -> some View {
+        let metric = evaluation.metric(outcome)
+        let tone = evaluation.tone(outcome)
+        let selected = outcome == reason.chosen
+        let isLive = evaluation.selected == outcome
+        let description = "Live-Basis: " + SBMatchdayLogic.outcome(reason.fixture, outcome)
+            + " · " + SBHSVUnifiedLiveLogic.caption(tone) + ": HSV \(metric.points), Δ\(boundary) \(HSVFanMath.signed(metric.gap)), Punkterang \(metric.rankText). "
+            + "Alle anderen gemeldeten Stände bleiben unverändert. " + (selected ? "Blauer Rahmen: Wunschpaket. " : "")
+            + (isLive ? "Unterstrichen: gemeldeter Ausgang." : "")
         return HStack(spacing: 4) {
-            Text(SBHSVCompactPresentation.code(item.outcome)).fontWeight(.semibold)
+            Text(SBHSVCompactPresentation.code(outcome)).fontWeight(.semibold)
             Image(systemName: tone.symbol).foregroundStyle(tone.color)
-            Text("\(item.metric.points) / \(HSVFanMath.signed(item.metric.gap))").monospacedDigit()
+            Text("\(metric.points) / \(HSVFanMath.signed(metric.gap))").monospacedDigit()
         }.sbFont(14).fixedSize(horizontal: true, vertical: false)
         .padding(.vertical, 6).padding(.horizontal, 6).frame(maxWidth: .infinity)
         .background(tone.color.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
         .overlay(RoundedRectangle(cornerRadius: 6).stroke(selected ? Theme.accent : tone.color.opacity(0.20), lineWidth: selected ? 2 : 1))
         .overlay(alignment: .bottom) { if isLive { Rectangle().fill(Color.primary).frame(height: 2).padding(.horizontal, 4) } }
-        .help(description + (isLive ? " Gemeldeter Live-Ausgang." : "")).accessibilityElement(children: .ignore).accessibilityLabel(description + (isLive ? " Gemeldeter Live-Ausgang." : ""))
+        .help(description).accessibilityElement(children: .ignore).accessibilityLabel(description)
     }
     private func details(_ reason: SBMatchdayReason) -> some View {
         VStack(alignment: .leading, spacing: 3) {
+            Text("Zusatzrechnung innerhalb des Wunschpakets – nicht die farbige Live-Einzelbewertung").fontWeight(.semibold)
             ForEach(reason.alternatives) { item in
                 Text("\(SBMatchdayLogic.outcome(reason.fixture, item.outcome)): HSV \(item.metric.points) Pkt. · Δ\(boundary) \(HSVFanMath.signed(item.metric.gap)) · Rang \(item.metric.rankText)")
             }

@@ -236,7 +236,10 @@ final class SBHSVBuild10TransparencyTests: XCTestCase {
     func testBuild9SeasonAndPreciseReasonRemain() throws {
         let source = try screenSource()
         XCTAssertTrue(source.contains("Text(verbatim: SBHSVBuild9Presentation.season(data.season)"))
-        XCTAssertTrue(source.contains("SBHSVBuild9Presentation.reason(current: current, variants: evaluation.variants)"))
+        XCTAssertTrue(source.contains("SBHSVUnifiedLiveLogic.evaluate(data, game: game, now: now, boundary: center.rank(data), goal: center.settings.goal(.men))"))
+        XCTAssertTrue(source.contains("let evaluation: SBHSVUnifiedLiveEvaluation?"))
+        XCTAssertTrue(source.contains("evaluation.reason(outcome)"))
+        XCTAssertFalse(source.contains("SBHSVBuild9Presentation.reason(current: current, variants: evaluation.variants)"))
     }
     func testNoExtraVisualEffectOrBlurIsAddedToThisScreen() throws {
         let source = try screenSource()

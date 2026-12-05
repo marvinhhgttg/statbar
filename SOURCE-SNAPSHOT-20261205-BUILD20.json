@@ -1,0 +1,48 @@
+{
+  "snapshot": "StatBar Build 20 unified current HSV live ratings",
+  "created_utc": "2026-12-05T15:11:03.295243+00:00",
+  "branch": "snapshot/build20-r1-hsv-bewertung-einheitlich-20261205",
+  "base_branch": "snapshot/build19-hsv-live-wunsch-20261205",
+  "base_commit": "43db122b4d785139a7a719b511eca9f0552e3f1c",
+  "installed": false,
+  "visual_test_passed": false,
+  "files": [
+    {
+      "path": "NativeWidgets/Host-Info.plist",
+      "sha256": "064415ba4e47814bb468bec425643408c42085140003e65ecafd017bb831d21a"
+    },
+    {
+      "path": "NativeWidgets/Widget-Info.plist",
+      "sha256": "43dec39fbc67672ce3a2a026cb5a2f235c0694ab51947b487f54a2bd9ca33db9"
+    },
+    {
+      "path": "NativeWidgets/hsv-unified-rating-build20-result.json",
+      "sha256": "f66cbd7253a04ba6cb43952bf9e5e5d83aae9d602929dd77ece51de1e4830124"
+    },
+    {
+      "path": "Sources/StatBar/SBHSVCheckScreen.swift",
+      "sha256": "f54dfc6c959baaa110fabb6762092859aaf3a9621b303836b577ddbeb0d59bec"
+    },
+    {
+      "path": "Sources/StatBar/SBHSVWorkspaceLogic.swift",
+      "sha256": "e2fcc57976139d16e2c3486eff87f5b490d14b4b396affb20875096201dc74ba"
+    },
+    {
+      "path": "Sources/StatBar/SBHSVWorkspaceView.swift",
+      "sha256": "0def1caab9446d920082600db16fe965e3b3befbfa411098609399ae8f826bf4"
+    },
+    {
+      "path": "Tests/StatBarTests/SBHSVNowTests.swift",
+      "sha256": "3780c585318c47d164f0d88481dd850b79db2865d70b80d4d643dc25c0945c2e"
+    },
+    {
+      "path": "Tests/StatBarTests/SBHSVWorkspaceTests.swift",
+      "sha256": "912b54f82f1baa993fed18472294701979530693cea5ef031f5d6f397b0ecdb0"
+    },
+    {
+      "path": "docs/StatBar-Mac-Build20-HSV-Bewertung-Einheitlich.md",
+      "sha256": "cfbef57eb7c929a26ec11f4255de0e7c9acceabe55dbddab1e9d9c626d1f1027"
+    }
+  ],
+  "revision": "r1"
+}

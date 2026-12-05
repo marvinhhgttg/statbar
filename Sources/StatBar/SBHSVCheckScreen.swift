@@ -80,49 +80,17 @@ struct SBHSVCheckScreen: View {
 }
 
 @MainActor
-final class SBHSVNowStore: ObservableObject {
-    @Published private(set) var data: HSVFanData?
-    @Published private(set) var error: String?
-    @Published private(set) var loading = false
-    private var generation = UUID()
-    private var lastAttempt = Date.distantPast
+private enum SBHSVNowStore {
     static var pauseReason: String? {
-        SBHSVNowLogic.pauseReason(enabled: HSVFanCenter.shared.settings.enabled,
+        guard HSVFanCenter.shared.settings.selection.leagues.contains(.men) else { return "HSV-Männer in der HSV-Zentrale nicht ausgewählt" }
+        return SBHSVNowLogic.pauseReason(enabled: HSVFanCenter.shared.settings.enabled,
             leagueEnabled: UserPreferencesManager.shared.enabledLeagues.contains(HSVSimLeague.men.rawValue),
             spoiler: HSVFanCenter.shared.spoiler, online: NetworkMonitor.shared.isOnline)
-    }
-    func loop() async {
-        let token = UUID(); generation = token; loading = false
-        if data == nil, let cached = HSVFanCenter.shared.data[.men] { data = cached }
-        while !Task.isCancelled && generation == token {
-            await refresh(token: token)
-            do { try await Task.sleep(for: .seconds(60)) } catch { return }
-        }
-    }
-    func stop() { generation = UUID(); loading = false }
-    func refresh() async { await refresh(token: generation) }
-    private func refresh(token: UUID) async {
-        guard generation == token, !loading else { return }
-        if let pause = Self.pauseReason { error = pause; return }
-        guard Date().timeIntervalSince(lastAttempt) >= 15 else { return }
-        lastAttempt = Date(); loading = true
-        defer { if generation == token { loading = false } }
-        do {
-            let snapshot = try await OpenLigaDBProvider.shared.hsvSimulationSnapshot(allowResultBased: false, useLiveBasis: true, league: .men)
-            try Task.checkCancellation()
-            guard generation == token else { return }
-            if let pause = Self.pauseReason { error = pause; return }
-            let incoming = HSVFanData(snapshot)
-            try HSVAnalysisMath.validate(incoming.table)
-            data = incoming; error = nil
-        } catch is CancellationError { return }
-        catch { if generation == token { self.error = error.localizedDescription } }
     }
 }
 
 @MainActor
 private struct SBHSVNowPane: View {
-    @StateObject private var store = SBHSVNowStore()
     @ObservedObject private var center = HSVFanCenter.shared
     @State private var chosenRound: Int?
     @State private var details = false
@@ -131,47 +99,55 @@ private struct SBHSVNowPane: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Aktueller Spieltag").sbFont(18, weight: .semibold)
+                        Text("Aktueller Spieltag · HSV-Männer").sbFont(18, weight: .semibold)
                         Text(status(now: context.date)).sbFont(13).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 4)
-                    if store.loading { ProgressView().controlSize(.small) }
-                    Button("Aktualisieren") { Task { await store.refresh() } }
-                        .disabled(store.loading || SBHSVNowStore.pauseReason != nil)
+                    if center.loading { ProgressView().controlSize(.small) }
+                    Button("Aktualisieren") { center.refresh(force: true) }
+                        .disabled(center.loading || SBHSVNowStore.pauseReason != nil)
                 }.background(SBWindowContrastBackdrop())
                 if center.spoiler { Label("Spoilerschutz aktiv", systemImage: "eye.slash") }
-                else if let data = store.data {
+                else if let data = center.data[.men] {
                     content(data, now: context.date)
                 } else {
-                    Text(store.error ?? SBHSVNowStore.pauseReason ?? "Zusammengehörige Spiel- und Tabellendaten werden geladen …")
+                    Text(center.errors[.men] ?? SBHSVNowStore.pauseReason ?? "Zusammengehörige Spiel- und Tabellendaten werden geladen …")
                         .sbFont(14).foregroundStyle(.secondary).textSelection(.enabled)
                 }
             }
         }
-        .task { await store.loop() }
-        .onDisappear { store.stop() }
-        .onChange(of: store.data?.season) { _ in chosenRound = nil }
+        .task { center.start(); center.refresh() }
+        .onChange(of: center.data[.men]?.season) { _ in chosenRound = nil }
     }
     private func status(now: Date) -> String {
         if let pause = SBHSVNowStore.pauseReason { return pause }
-        guard let data = store.data else { return store.loading ? "Daten abrufen …" : "Noch kein bestätigter Datenstand" }
+        guard let data = center.data[.men] else { return center.loading ? "Daten abrufen …" : "Noch kein bestätigter Datenstand" }
         let stamp = min(data.tableAt, data.gamesAt).formatted(date: .omitted, time: .standard)
-        if store.error != nil || !data.fresh(now: now) { return "Letzter Stand \(stamp) · Bewertung pausiert" }
+        if center.errors[.men] != nil || !data.fresh(now: now) { return "Letzter Stand \(stamp) · Bewertung pausiert" }
         return "Netzabruf \(stamp) · gemeldete Stände, keine bestätigte Live-Uhr"
     }
     private func canRate(_ data: HSVFanData, now: Date) -> Bool {
-        SBHSVNowStore.pauseReason == nil && store.error == nil && data.fresh(now: now)
+        SBHSVNowStore.pauseReason == nil && center.errors[.men] == nil && data.fresh(now: now)
     }
     @ViewBuilder private func content(_ data: HSVFanData, now: Date) -> some View {
         let round = chosenRound ?? SBMatchdayLogic.round(data, now: now)
         let rating = canRate(data, now: now)
-        if let metric = SBHSVNowLogic.metric(data) {
+        if let hsv = HSVFanMath.index(data.league.hsvName, table: data.table),
+           let metric = try? HSVFanMath.metric(points: data.table.map(\.points), hsv: hsv, boundary: center.rank(data)) {
             HStack(spacing: 18) {
-                summaryMetric("HSV-Punkte", String(metric.hsvPoints))
-                summaryMetric("Abstand zu Platz 16", SBHSVCheckLogic.signed(metric.gap16))
+                summaryMetric("HSV-Punkte", String(metric.points))
+                summaryMetric("Abstand zu Platz \(center.rank(data))", SBHSVCheckLogic.signed(metric.gap))
                 summaryMetric("Punkterang", metric.rankText)
             }
         }
+        HStack {
+            Picker("Ziel (gemeinsam)", selection: Binding(get: { center.settings.menGoal }, set: { center.settings.menGoal = $0 })) {
+                Text("Absichern").tag(HSVFanGoal.safety)
+                Text("Nach oben").tag(HSVFanGoal.climb)
+            }.pickerStyle(.segmented).frame(maxWidth: 340)
+        }
+        Text(SBHSVUnifiedLiveLogic.policy(goal: center.settings.goal(.men), boundary: center.rank(data)))
+            .sbFont(13).foregroundStyle(.secondary)
         if let round {
             HStack {
                 Picker("Spieltag", selection: Binding(get: { round }, set: { chosenRound = $0 })) {
@@ -182,7 +158,7 @@ private struct SBHSVNowPane: View {
                 Spacer()
                 Text(verbatim: SBHSVBuild9Presentation.season(data.season) + " · Bundesliga").sbFont(13).foregroundStyle(.secondary)
             }
-            Text("Grün günstig · Grau gleichwertig · Orange Nebenkriterium schlechter · Rot Abstand zu Platz 16 schlechter")
+            Text("Live-Einzelbewertung wie in Mein HSV: Grün günstig · Grau gleichwertig · Orange Nebenziel schlechter · Rot Hauptziel schlechter")
                 .sbFont(12).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: 14) {
@@ -198,14 +174,14 @@ private struct SBHSVNowPane: View {
         } else { Text("Kein Spieltag eindeutig zugeordnet.").sbFont(14).foregroundStyle(.secondary) }
         DisclosureGroup("Daten & Erklärung", isExpanded: $details) {
             VStack(alignment: .leading, spacing: 5) {
-                if let error = store.error { Text(error).foregroundStyle(.orange) }
+                if let error = center.errors[.men] { Text(error).foregroundStyle(.orange) }
                 Text("Zusammengestellt: " + data.at.formatted(date: .abbreviated, time: .standard))
                 Text("Tabellenabruf: " + data.tableAt.formatted(date: .abbreviated, time: .standard))
                 Text("Frühester Spielabruf: " + data.gamesAt.formatted(date: .abbreviated, time: .standard))
                 Text("Bewertung je Partie: Vergleich mit den anderen beiden Ausgängen; alle übrigen gemeldeten Stände bleiben gleich. Keine Siegchance und kein gemeinsames Wunschpaket.")
-                Text("Priorität: Abstand zu Platz 16, danach zu 17/18, danach Punkterang. Gemeldete Zwischenstände werden genau einmal berücksichtigt. Endstand-Alternativen sind isolierte Gegenrechnungen, keine historischen Tabellen.")
-                Text("Farben: Grün günstig · Grau gleichwertig · Orange Nebenkriterium schlechter · Rot Abstand zu Platz 16 schlechter. Punkteränge sind Spannen bei Punktgleichheit.")
-                Text("Die automatische Abfrage läuft, solange die Seite „Aktuell“ geöffnet ist, im Abstand von etwa 60 Sekunden. Abrufpausen und Spoilerschutz werden vor jedem Aktualisierungslauf geprüft; ein bereits laufender Abruf kann noch auslaufen. Kein automatischer KI-Aufruf durch diese Ansicht.")
+                Text("Gemeinsames Ziel und identische Live-Basis aus der HSV-Zentrale. Die Priorität steht oben. Gemeldete Zwischenstände werden genau einmal berücksichtigt. Endstand-Alternativen sind isolierte Gegenrechnungen, keine historischen Tabellen.")
+                Text("Farben und Einzelwerte stimmen bei gleichem Spiel mit Mein HSV überein. Das Wunschpaket bleibt ein separat gekennzeichnetes Zukunftsszenario. Punkteränge sind Punktespannen.")
+                Text("Kein eigener Abruf dieser Ansicht: Beide aktuellen Fenster beobachten dieselbe HSV-Zentrale und ihre Abruf-/Fehlerstände. Manuelles Aktualisieren wirkt auf beide. Keine garantierte Live-Uhr und kein automatischer KI-Aufruf.")
                 if let round {
                     ForEach(SBHSVNowLogic.games(data, round: round)) { game in
                         if let update = game.sourceUpdate { Text(game.home + " – " + game.away + ": " + update) }
@@ -229,7 +205,7 @@ private struct SBHSVNowPane: View {
             Text("Partien · HSV zuerst").sbFont(15, weight: .semibold)
             ForEach(SBHSVNowLogic.games(data, round: round)) { game in
                 SBHSVNowGameRow(data: data, game: game,
-                    evaluation: rating ? (try? SBHSVNowLogic.evaluate(data, game: game, now: now)) : nil,
+                    evaluation: rating ? (try? SBHSVUnifiedLiveLogic.evaluate(data, game: game, now: now, boundary: center.rank(data), goal: center.settings.goal(.men))) : nil,
                     ratingAvailable: rating)
             }
         }
@@ -251,11 +227,11 @@ private struct SBHSVNowPane: View {
         }
     }
     private func conclusion(_ data: HSVFanData, round: Int, now: Date) -> some View {
-        let values = SBHSVNowLogic.games(data, round: round).compactMap { try? SBHSVNowLogic.evaluate(data, game: $0, now: now) }
+        let values = SBHSVNowLogic.games(data, round: round).compactMap { try? SBHSVUnifiedLiveLogic.evaluate(data, game: $0, now: now, boundary: center.rank(data), goal: center.settings.goal(.men)) }
         let rated = values.filter { $0.current != nil }
         let good = rated.filter { $0.selectedTone == .positive }.count
         let bad = rated.filter { $0.selectedTone == .negative }.count
-        return Text("\(rated.count) gemeldete Ausgänge bewertbar · \(good) günstig · \(bad) beim Abstand zu Platz 16 ungünstiger als der beste Ausgang. Einzelvergleiche, nicht addieren.")
+        return Text("\(rated.count) gemeldete Ausgänge bewertbar · \(good) günstig · \(bad) beim gewählten Hauptziel schlechter als der beste Ausgang. Einzelvergleiche auf gemeinsamer Live-Basis, nicht addieren.")
             .sbFont(13).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -264,38 +240,26 @@ private struct SBHSVNowPane: View {
 private struct SBHSVNowGameRow: View {
     let data: HSVFanData
     let game: HSVFixture
-    let evaluation: SBHSVNowEvaluation?
+    let evaluation: SBHSVUnifiedLiveEvaluation?
     let ratingAvailable: Bool
     @State private var expanded = false
     private var phase: SBHSVNowPhase { SBHSVNowLogic.phase(game, data: data) }
-    private var tone: SBHSVCheckTone? { evaluation?.selectedTone }
-    private var color: Color { tone?.color ?? (data.involves(game) ? Theme.accent : .secondary) }
-    private var score: String {
-        (phase == .reported || phase == .finished) && SBHSVNowLogic.scoreOutcome(game) != nil ? game.scoreText : "–:–"
-    }
+    private var color: Color { evaluation?.selectedTone?.color ?? (data.involves(game) ? Theme.accent : .secondary) }
     private var state: String {
         switch phase {
-        case .finished: return "Endstand gemeldet"
+        case .finished: return "Endstand gemeldet · isolierter aktueller Einzelvergleich"
         case .reported: return "Gemeldeter Stand · wenn es so bleibt"
         case .scheduled: return "Geplant: " + (game.kickoff?.formatted(date: .abbreviated, time: .shortened) ?? "Termin offen")
-        case .unknown: return game.finished ? "Endstand fehlt" : "Spielstatus offen"
+        case .unknown: return "Spielstatus offen"
         }
-    }
-    private var badge: String {
-        guard let evaluation else { return ratingAvailable ? "Nicht bewertbar" : "Bewertung pausiert" }
-        if let tone = evaluation.selectedTone {
-            switch tone { case .positive: return "Günstig"; case .neutral: return "Gleichwertig"; case .warning: return "Eher ungünstig"; case .negative: return "Ungünstig" }
-        }
-        return evaluation.preferred.count == 3 ? "Gleichwertig" : "Ausstehend"
     }
     private var reason: String {
-        guard let evaluation else { return "Keine aktuelle Bewertung aus unbestätigten oder veralteten Daten." }
-        if let current = evaluation.current {
-            let explanation = SBHSVBuild9Presentation.reason(current: current, variants: evaluation.variants)
-            return explanation + " · Δ16 \(SBHSVCheckLogic.signed(current.gap16)) · Rang \(current.rankText)"
+        guard let evaluation else { return "Keine freigegebene aktuelle Einzelbewertung." }
+        if let outcome = evaluation.selected, let metric = evaluation.current {
+            return evaluation.reason(outcome) + " · HSV \(metric.points) · Δ\(evaluation.boundary) \(HSVFanMath.signed(metric.gap)) · Rang \(metric.rankText)"
         }
-        if evaluation.preferred.count == 3 { return "Alle drei Ausgänge im Punkte-Modell gleichwertig." }
-        return "Für den HSV günstig wäre: " + evaluation.preferred.map { SBMatchdayLogic.outcome(game, $0) }.joined(separator: " / ")
+        if evaluation.neutral { return "Alle drei Ausgänge auf aktueller Live-Basis gleichwertig." }
+        return "Auf Live-Basis günstig: " + evaluation.preferred.map { SBMatchdayLogic.outcome(game, $0) }.joined(separator: " / ")
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -304,10 +268,11 @@ private struct SBHSVNowGameRow: View {
                     Text(game.home + " – " + game.away).sbFont(14, weight: .semibold).fixedSize(horizontal: false, vertical: true)
                     Text(state).sbFont(12).foregroundStyle(.secondary)
                 }.frame(maxWidth: .infinity, alignment: .leading)
-                Text(score).sbFont(22, weight: .bold).monospacedDigit().frame(minWidth: 48)
-                Text(badge).sbFont(12, weight: .semibold).foregroundStyle(color)
-                    .padding(.horizontal, 7).padding(.vertical, 4)
-                    .background(color.opacity(0.10), in: Capsule())
+                Text((phase == .reported || phase == .finished) ? game.scoreText : "–:–")
+                    .sbFont(22, weight: .bold).monospacedDigit().frame(minWidth: 48)
+                Text(evaluation?.badge ?? (ratingAvailable ? "Nicht bewertbar" : "Bewertung pausiert"))
+                    .sbFont(12, weight: .semibold).foregroundStyle(color)
+                    .padding(.horizontal, 7).padding(.vertical, 4).background(color.opacity(0.10), in: Capsule())
             }
             HStack(alignment: .top, spacing: 8) {
                 Text(reason).sbFont(12).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -317,19 +282,17 @@ private struct SBHSVNowGameRow: View {
             if expanded, let evaluation {
                 VStack(spacing: 3) {
                     ForEach(HSVSimOutcome.allCases, id: \.rawValue) { outcome in
-                        let row = evaluation.variants[outcome.rawValue]
+                        let metric = evaluation.metric(outcome)
                         let selected = outcome == evaluation.selected
-                        let optionTone = SBHSVCheckLogic.optionTone(row, among: evaluation.variants)
+                        let tone = evaluation.tone(outcome)
                         HStack(spacing: 6) {
-                            Text(selected ? "▸ " + row.label : row.label).frame(maxWidth: .infinity, alignment: .leading)
-                            Text("HSV \(row.hsvPoints)")
-                            Text("Δ16 \(SBHSVCheckLogic.signed(row.gap16))")
-                            Text("Δ17 \(SBHSVCheckLogic.signed(row.gap17))")
-                            Text("Δ18 \(SBHSVCheckLogic.signed(row.gap18))")
-                            Text("Rang \(row.rankText)")
+                            Text((selected ? "▸ " : "") + outcome.label).frame(maxWidth: .infinity, alignment: .leading)
+                            Text("HSV \(metric.points)")
+                            Text("Δ\(evaluation.boundary) \(HSVFanMath.signed(metric.gap))")
+                            Text("Rang \(metric.rankText)")
                         }.sbFont(12).monospacedDigit().padding(6)
-                            .background(optionTone.color.opacity(selected ? 0.18 : 0.06), in: RoundedRectangle(cornerRadius: 5))
-                            .overlay(RoundedRectangle(cornerRadius: 5).stroke(selected ? optionTone.color : Color.clear, lineWidth: 1))
+                            .background(tone.color.opacity(selected ? 0.18 : 0.06), in: RoundedRectangle(cornerRadius: 5))
+                            .overlay(RoundedRectangle(cornerRadius: 5).stroke(selected ? tone.color : Color.clear, lineWidth: 1))
                     }
                 }
             }

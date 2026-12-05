@@ -193,3 +193,99 @@ final class SBHSVLiveWish19Tests: XCTestCase {
         XCTAssertTrue(SBHSVWorkspaceLogic.gameViewportHeight.isFinite)
     }
 }
+
+
+final class SBHSVUnifiedLive20Tests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private func fixture(_ home: Int = 3, _ away: Int = 10, finished: Bool = false,
+                         future: Bool = false, score: Bool = true, zero: Bool = false) -> HSVFixture {
+        func name(_ i: Int) -> String { i == 11 ? "Hamburger SV" : "Team \(i + 1)" }
+        return HSVFixture(id: 1, home: name(home), away: name(away), kickoff: now.addingTimeInterval(future ? 3600 : -900),
+            finished: finished, homeScore: score ? (zero ? 0 : 1) : nil, awayScore: score ? (zero ? 0 : 1) : nil,
+            round: 12, sourceUpdate: nil)
+    }
+    private func data(_ game: HSVFixture, reported: Bool = true, duplicate: Bool = false) -> HSVFanData {
+        let values = [26,24,24,23,22,19,16,16,14,14,14,14,13,13,13,8,8,7]
+        let table = values.enumerated().map { index, points in
+            HSVTableTeam(name: index == 11 ? "Hamburger SV" : "Team \(index + 1)", points: points,
+                played: 12, goalDifference: 0, rank: index + 1)
+        }
+        let outcome: HSVSimOutcome = game.homeScore == game.awayScore ? .draw : .away
+        var snapshot = HSVSimSnapshot(season: 2026, table: table, fixtures: duplicate ? [game,game] : [game],
+            assembledAt: now, tableNetwork: now, gamesNetwork: now)
+        snapshot.liveBasis = true
+        snapshot.liveDefaults = reported && !game.finished ? [game.id: outcome] : [:]
+        return HSVFanData(snapshot)
+    }
+    private func evaluate(_ game: HSVFixture, goal: HSVFanGoal = .safety, boundary: Int = 16,
+                          reported: Bool = true, date: Date? = nil) throws -> SBHSVUnifiedLiveEvaluation {
+        try SBHSVUnifiedLiveLogic.evaluate(data(game, reported: reported), game: game, now: date ?? now, boundary: boundary, goal: goal)
+    }
+    func testReportedCurrentMetricEqualsTheLiveBasis() throws {
+        let game = fixture(); let value = try evaluate(game)
+        XCTAssertEqual(value.current?.points, 14); XCTAssertEqual(value.current?.gap, 6)
+        XCTAssertEqual(value.current?.rankText, "9–12")
+    }
+    func testLeipzigStyleDrawRankLossIsSecondaryForSafety() throws {
+        let value = try evaluate(fixture())
+        XCTAssertEqual(value.selectedTone, .warning); XCTAssertEqual(value.badge, "Nebenziel schlechter")
+    }
+    func testSameRankLossIsPrimaryForClimb() throws {
+        XCTAssertEqual(try evaluate(fixture(), goal: .climb).selectedTone, .negative)
+    }
+    func testGap17DoesNotSilentlyOverrideTheSelectedGap16Goal() throws {
+        let game = HSVFixture(id: 1, home: "Team 5", away: "Team 16", kickoff: now.addingTimeInterval(-900),
+            finished: false, homeScore: 0, awayScore: 1, round: 12, sourceUpdate: nil)
+        let value = try evaluate(game)
+        XCTAssertTrue(value.neutral); XCTAssertEqual(value.selectedTone, .neutral)
+    }
+    func testExplicitGap17BoundaryChangesTheSameEvaluation() throws {
+        let game = HSVFixture(id: 1, home: "Team 5", away: "Team 16", kickoff: now.addingTimeInterval(-900),
+            finished: false, homeScore: 0, awayScore: 1, round: 12, sourceUpdate: nil)
+        XCTAssertEqual(try evaluate(game, boundary: 17).selectedTone, .negative)
+    }
+    func testOwnReportedDrawIsReplacedNotAddedTwice() throws {
+        let value = try evaluate(fixture(16,11))
+        XCTAssertEqual(value.metric(.draw).points, 14)
+        XCTAssertEqual(value.metric(.away).points, 16)
+        XCTAssertEqual(value.metric(.home).points, 13)
+    }
+    func testOwnDrawIsWorseThanWinningOnLiveBasis() throws {
+        XCTAssertEqual(try evaluate(fixture(16,11)).selectedTone, .negative)
+    }
+    func testFutureUnscoredFixtureIsNotAReportedDraw() throws {
+        let value = try evaluate(fixture(future: true, score: false), reported: false)
+        XCTAssertEqual(value.phase, .scheduled); XCTAssertNil(value.selected); XCTAssertNil(value.current)
+    }
+    func testFutureZeroZeroIsRejectedRatherThanRated() {
+        XCTAssertThrowsError(try evaluate(fixture(future: true, zero: true), reported: false))
+    }
+    func testStaleSnapshotIsRejected() {
+        XCTAssertThrowsError(try evaluate(fixture(), date: now.addingTimeInterval(181)))
+    }
+    func testDuplicateFixtureIsRejected() {
+        let game = fixture()
+        XCTAssertThrowsError(try SBHSVUnifiedLiveLogic.evaluate(data(game, duplicate: true), game: game, now: now, boundary: 16, goal: .safety))
+    }
+    func testInvalidBoundaryIsRejected() { XCTAssertThrowsError(try evaluate(fixture(), boundary: 0)) }
+    func testFinishedSelectedMetricStillEqualsCurrentBasis() throws {
+        let value = try evaluate(fixture(finished: true))
+        XCTAssertEqual(value.phase, .finished); XCTAssertEqual(value.current?.points, 14); XCTAssertEqual(value.current?.gap, 6)
+    }
+    func testBothConsumersReceiveIdenticalMetricsAndCaptions() throws {
+        let game = fixture(), snapshot = data(fixture())
+        let left = try SBHSVUnifiedLiveLogic.evaluate(snapshot, game: game, now: now, boundary: 16, goal: .safety)
+        let right = try SBHSVUnifiedLiveLogic.evaluate(snapshot, game: game, now: now, boundary: 16, goal: .safety)
+        for outcome in HSVSimOutcome.allCases { XCTAssertEqual(left.metric(outcome), right.metric(outcome)); XCTAssertEqual(left.tone(outcome), right.tone(outcome)) }
+        XCTAssertEqual(left.badge, right.badge)
+    }
+    func testEqualOutcomesAreAllPreferred() throws {
+        let game = fixture(0,1)
+        let value = try evaluate(game)
+        XCTAssertTrue(value.neutral); XCTAssertEqual(value.preferred.count, 3)
+    }
+    func testPolicyNamesTheSelectedBoundaryAndNotImplicit17And18() {
+        XCTAssertEqual(SBHSVUnifiedLiveLogic.policy(goal: .safety, boundary: 16), "Abstand zu Platz 16 → Punkterang → HSV-Punkte")
+        XCTAssertEqual(SBHSVUnifiedLiveLogic.caption(.negative), "Hauptziel schlechter")
+    }
+}
