@@ -1,0 +1,30 @@
+{
+  "snapshot": "StatBar Build 22 Elo-Prognose im HSV-Spieltagscheck",
+  "created_utc": "2026-12-06T09:47:18.630484+00:00",
+  "branch": "snapshot/build22-elo-prognose-20261206",
+  "base_branch": "snapshot/build21-hsv-abstiegskampf-20261205",
+  "base_commit": "a4a857d2d3e0c123e4be40534e63bca1180431cf",
+  "installed": false,
+  "visual_test_passed": false,
+  "native_build_verified": false,
+  "verified": "HSVEloModel/HSVEloService mit Swift 6.1.2 (Linux) übersetzt; 9 XCTests grün; Live-Abgleich mit OpenLigaDB identisch zu meinhsv.pplx.app (HSV–S04 51/25/24 %, HSV–BVB 19/23/58 %, Eichung 3.727 Spiele).",
+  "not_verified": "SwiftUI-Anzeige in SBHSVCheckScreen (macOS-Build mit Xcode steht aus).",
+  "files": [
+    {
+      "path": "Sources/StatBar/HSVEloModel.swift",
+      "sha256": "c81eed698708b3ba69ed9474a58854b2aae2109e488dc58546a2eb4ff6a62246"
+    },
+    {
+      "path": "Sources/StatBar/HSVEloService.swift",
+      "sha256": "829643a97fc8e031befb1bea93ad6b4848bbf92edfa829336fdd3490295d0fd0"
+    },
+    {
+      "path": "Sources/StatBar/SBHSVCheckScreen.swift",
+      "sha256": "575f4ecf2340fb3d3e6a1769471256231ffdc688ad6deb31705551a050471e6a"
+    },
+    {
+      "path": "Tests/StatBarTests/HSVEloModelTests.swift",
+      "sha256": "ec9231537882d23d6a5ade006598cbd0a71577ef48e763e11bb36663b71b0dbf"
+    }
+  ]
+}

@@ -94,6 +94,7 @@ private struct SBHSVNowPane: View {
     @ObservedObject private var center = HSVFanCenter.shared
     @State private var chosenRound: Int?
     @State private var details = false
+    @State private var elo: HSVEloModel?
     var body: some View {
         TimelineView(.periodic(from: .now, by: 15)) { context in
             VStack(alignment: .leading, spacing: 10) {
@@ -118,6 +119,10 @@ private struct SBHSVNowPane: View {
         }
         .task { center.start(); center.refresh() }
         .onChange(of: center.data[.men]?.season) { _ in chosenRound = nil }
+        .task(id: center.data[.men]?.season) {
+            guard let season = center.data[.men]?.season else { return }
+            elo = await HSVEloService.shared.model(season: season)
+        }
     }
     private func status(now: Date) -> String {
         if let pause = SBHSVNowStore.pauseReason { return pause }
@@ -178,7 +183,8 @@ private struct SBHSVNowPane: View {
                 Text("Zusammengestellt: " + data.at.formatted(date: .abbreviated, time: .standard))
                 Text("Tabellenabruf: " + data.tableAt.formatted(date: .abbreviated, time: .standard))
                 Text("Frühester Spielabruf: " + data.gamesAt.formatted(date: .abbreviated, time: .standard))
-                Text("Bewertung je Partie: Vergleich mit den anderen beiden Ausgängen; alle übrigen gemeldeten Stände bleiben gleich. Keine Siegchance und kein gemeinsames Wunschpaket.")
+                Text("Bewertung je Partie: Vergleich mit den anderen beiden Ausgängen; alle übrigen gemeldeten Stände bleiben gleich. Kein gemeinsames Wunschpaket.")
+                Text("Elo-Prognose (Build 22): eigene Elo-Werte aus allen OpenLigaDB-Ergebnissen der letzten vier Spielzeiten in 1. bis 3. Liga, Heimvorteil \(Int(HSVEloModel.homeAdvantage)) Elo-Punkte, Sieg/Remis/Niederlage an den Vorjahren geeicht – dasselbe Modell wie meinhsv.pplx.app. Keine Wettquote; die Bewertungsfarben bleiben davon unberührt.")
                 Text("Gemeinsames Ziel und identische Live-Basis aus der HSV-Zentrale. Die Priorität steht oben. Gemeldete Zwischenstände werden genau einmal berücksichtigt. Endstand-Alternativen sind isolierte Gegenrechnungen, keine historischen Tabellen.")
                 Text("Farben und Einzelwerte stimmen bei gleichem Spiel mit Mein HSV überein. Das Wunschpaket bleibt ein separat gekennzeichnetes Zukunftsszenario. Punkteränge sind Punktespannen.")
                 Text("Kein eigener Abruf dieser Ansicht: Beide aktuellen Fenster beobachten dieselbe HSV-Zentrale und ihre Abruf-/Fehlerstände. Manuelles Aktualisieren wirkt auf beide. Keine garantierte Live-Uhr und kein automatischer KI-Aufruf.")
@@ -204,7 +210,7 @@ private struct SBHSVNowPane: View {
         VStack(alignment: .leading, spacing: 7) {
             Text("Partien · HSV zuerst").sbFont(15, weight: .semibold)
             ForEach(SBHSVNowLogic.games(data, round: round)) { game in
-                SBHSVNowGameRow(data: data, game: game,
+                SBHSVNowGameRow(data: data, game: game, elo: elo,
                     evaluation: rating ? (try? SBHSVUnifiedLiveLogic.evaluate(data, game: game, now: now, boundary: center.rank(data), goal: center.settings.goal(.men))) : nil,
                     ratingAvailable: rating)
             }
@@ -240,6 +246,7 @@ private struct SBHSVNowPane: View {
 private struct SBHSVNowGameRow: View {
     let data: HSVFanData
     let game: HSVFixture
+    let elo: HSVEloModel?
     let evaluation: SBHSVUnifiedLiveEvaluation?
     let ratingAvailable: Bool
     @State private var expanded = false
@@ -267,6 +274,9 @@ private struct SBHSVNowGameRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(game.home + " – " + game.away).sbFont(14, weight: .semibold).fixedSize(horizontal: false, vertical: true)
                     Text(state).sbFont(12).foregroundStyle(.secondary)
+                    if let text = SBHSVEloPresentation.line(elo, game: game) {
+                        Text(verbatim: text).sbFont(12).foregroundStyle(.secondary).monospacedDigit()
+                    }
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Text((phase == .reported || phase == .finished) ? game.scoreText : "–:–")
                     .sbFont(22, weight: .bold).monospacedDigit().frame(minWidth: 48)
@@ -331,5 +341,19 @@ extension SBHSVCheckTone {
     }
     var symbol: String {
         switch self { case .positive: return "checkmark.circle.fill"; case .neutral: return "equal.circle"; case .warning: return "exclamationmark.circle"; case .negative: return "minus.circle.fill" }
+    }
+}
+
+// Build 22: kompakte Elo-Zeile je Partie (nur vor Anpfiff), HSV-Spiele aus HSV-Sicht
+enum SBHSVEloPresentation {
+    static func percent(_ value: Double) -> String { value < 0.005 ? "<1 %" : "\(Int((value * 100).rounded())) %" }
+    static func line(_ elo: HSVEloModel?, game: HSVFixture) -> String? {
+        guard let elo, !game.finished, game.homeScore == nil || game.awayScore == nil else { return nil }
+        let p = elo.probabilities(home: game.home, away: game.away, key: OpenLigaIdentity.canonical)
+        if game.involvesHSV {
+            let view = p.perspective(homeTeam: OpenLigaIdentity.same(game.home, "Hamburger SV"))
+            return "Elo-Prognose HSV: Sieg \(percent(view.win)) · Remis \(percent(view.draw)) · Niederlage \(percent(view.loss))"
+        }
+        return "Elo-Prognose: 1 \(percent(p.home)) · X \(percent(p.draw)) · 2 \(percent(p.away))"
     }
 }
